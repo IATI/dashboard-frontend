@@ -290,8 +290,8 @@ function testGroupMeta(groupId) {
  * 3.3 and 4.7 appear here as empty objects and are skipped;
  * comprehensiveness_new_non_gherkin holds their real figures.
  *
- * For a publisher with more than one hierarchy level, each check also carries
- * `byLevel`: the same counts for each level, from stats.by_hierarchy. Those
+ * For a publisher with more than one hierarchy level, each activity check also
+ * carries `byLevel`: the same counts for each level, from stats.by_hierarchy. Those
  * counts ignore the agreed exclusions, so an excluded level is marked
  * `assessed: false` and its counts left out.
  */
@@ -308,6 +308,9 @@ function gherkinRows(stats) {
     if (groupId === 'current_data') continue
     if (groupId in nonGherkin) continue
     const meta = testGroupMeta(groupId)
+    // Organisation fields are about the organisation file, which has no
+    // hierarchy.
+    const assessedByLevel = levels.length > 1 && meta.component !== 'organisation_fields'
 
     for (const [name, counts] of Object.entries(tests ?? {})) {
       const passed = counts?.True ?? 0
@@ -321,7 +324,7 @@ function gherkinRows(stats) {
         numerator: passed,
         denominator,
         value: denominator ? Math.round((100 * passed) / denominator) : null,
-        byLevel: levels.length > 1
+        byLevel: assessedByLevel
           ? levels.map(level => levelCounts(
             level,
             byHierarchy[level]?.gherkin_tests?.[groupId]?.[name],
