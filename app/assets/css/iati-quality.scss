@@ -246,13 +246,11 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   display: flex; flex-wrap: wrap; gap: 10px 14px;
   &__year { display: flex; flex-direction: column; gap: 4px }
   &__label { font-size: .75rem; color: var(--grey-60); font-variant-numeric: tabular-nums }
-  // BTooltip wraps each cell, so it becomes the flex child
-  &__cells { display: flex; gap: 2px }
-  &__cell {
+  &__meter {
     display: block;
-    width: 9px; height: 14px; background: var(--grey-10); border: 1px solid var(--grey-20);
-    &.is-active { background: var(--green-50); border-color: var(--green-50) }
+    width: 56px; height: 14px; background: var(--grey-10); border: 1px solid var(--grey-20);
   }
+  &__fill { display: block; height: 100%; background: var(--green-50) }
 }
 
 // Modal chrome. Bootstrap's button CSS is not imported (we use the design

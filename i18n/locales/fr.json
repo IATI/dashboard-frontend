@@ -421,8 +421,6 @@
   "availDownloadErrors": "Erreurs de téléchargement",
   "availTipOk": "{n} fichiers sur {total} sans problème",
   "availTipAffected": "{n} fichiers sur {total} concernés",
-  "covQuarterReported": "{quarter} {year} — dépenses déclarées",
-  "covQuarterNone": "{quarter} {year} — aucune dépense déclarée",
   "gateTitle": "Tableau de bord de la qualité des données IATI",
   "errNotFoundTitle": "Page introuvable",
   "errNotFoundIntro": "La page demandée n’existe pas. Elle a peut-être été déplacée, ou l’organisation déclarante ne figure pas dans le tableau de bord IATI.",

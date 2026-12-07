@@ -1066,25 +1066,15 @@ const dimensions = computed(() =>
             </div>
             <div class="quarter-grid">
               <div v-for="(n, year) in coverage.quartersByYear" :key="year" class="quarter-grid__year">
-                <!-- Named, unlike the month strips above: the year's label is
-                     beside it but the count of quarters is in the cells alone. -->
+                <!-- A count, not a calendar: the API says how many quarters of
+                     the year have spending, not which ones. -->
                 <span
-                  class="quarter-grid__cells"
+                  class="quarter-grid__meter"
                   role="img" :aria-label="t('ariaQuartersYear', { year, n })"
                 >
-                  <BTooltip
-                    v-for="q in 4" :key="q"
-                    :title="q <= n
-                      ? t('covQuarterReported', { quarter: `Q${q}`, year })
-                      : t('covQuarterNone', { quarter: `Q${q}`, year })"
-                    placement="top" noninteractive
-                  >
-                    <template #target>
-                      <span class="quarter-grid__cell" :class="{ 'is-active': q <= n }" />
-                    </template>
-                  </BTooltip>
+                  <span class="quarter-grid__fill" :style="{ width: `${(n / 4) * 100}%` }" />
                 </span>
-                <span class="quarter-grid__label">{{ year }}</span>
+                <span class="quarter-grid__label">{{ year }} · {{ n }}/4</span>
               </div>
             </div>
             <p class="measure__note">

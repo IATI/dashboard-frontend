@@ -420,8 +420,6 @@
   "availDownloadErrors": "Download errors",
   "availTipOk": "{n} of {total} files OK",
   "availTipAffected": "{n} of {total} files affected",
-  "covQuarterReported": "{quarter} {year} — spending recorded",
-  "covQuarterNone": "{quarter} {year} — no spending recorded",
   "gateTitle": "IATI Data Quality Dashboard",
   "errNotFoundTitle": "Page not found",
   "errNotFoundIntro": "The page you asked for does not exist. It may have moved, or the reporting organisation may not be in the IATI Dashboard.",
