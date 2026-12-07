@@ -53,6 +53,18 @@ const COMPONENT_ID = {
 const AS_PERCENT = new Set(['coverage', 'basic', 'advanced', 'financials', 'organisation'])
 
 /**
+ * The share of files with an error, as a whole percentage.
+ *
+ * The API sends `no_error` as the share of files WITHOUT an error, from 0 to 1.
+ * Rounded up, so that a publisher with any file in error never shows 0%.
+ */
+function percentOfFilesWithError(shareWithoutError) {
+  // Trimmed before rounding up, because (1 - 0.7) * 100 is 30.000000000000004.
+  const percent = Number(((1 - shareWithoutError) * 100).toFixed(6))
+  return Math.ceil(percent)
+}
+
+/**
  * The scored assessment, from stats.assessment_new.
  *
  * The API bands every component and dimension, so the thresholds and the
@@ -82,6 +94,7 @@ function adaptAssessment(stats) {
       // earned.
       const exact = scale ? (scale[comp.value] ?? null)
         : AS_PERCENT.has(rawId) ? comp.value * 100
+        : rawId === 'no_error' && typeof comp.value === 'number' ? percentOfFilesWithError(comp.value)
         : comp.value
       components[id] = {
         value: AS_PERCENT.has(rawId) ? Math.round(exact) : exact,
