@@ -21,6 +21,11 @@ export default defineNuxtConfig({
       // The exploring-data CSVs will not load until that changes or a proxy is
       // put here.
       generatedBase: 'https://dev2-dashboard.iatistandard.org',
+      // Where to read <publisher>.json files of adjusted figures, which
+      // replace the API's country strategy, country budget, organisation
+      // identifier and traceability tests and its ratings. Empty means the
+      // API's own figures are used; NUXT_PUBLIC_ADJUSTED_BASE sets it.
+      adjustedBase: '',
       // The preview notice across the top of every page, which says the
       // dashboard is not public yet and where to send feedback. On until the
       // consultation closes; NUXT_PUBLIC_SHOW_DEV_BANNER=false turns it off

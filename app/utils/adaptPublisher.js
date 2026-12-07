@@ -390,6 +390,8 @@ function levelCounts(level, counts, excluded) {
  * null upward. Those are given a zero denominator, the same as a Gherkin check
  * with nothing to assess, which keeps them out of the indicator's average
  * rather than counting as a failure.
+ *
+ * `reason` says why a check has no result, where stats.not_assessed gives one.
  */
 function nonGherkinRows(stats) {
   const rows = []
@@ -403,6 +405,7 @@ function nonGherkinRows(stats) {
         id: `${groupId}::${name}`,
         name,
         ratio: true,
+        reason: stats.not_assessed?.[groupId]?.[name] ?? null,
         notApplicable: 0,
         numerator: measured ? ratio : 0,
         denominator: measured ? 1 : 0,
@@ -497,6 +500,9 @@ function adaptStats(stats) {
     },
 
     tests: adaptTests(stats),
+    // Whether withAdjustedFigures() replaced some of the API's tests and ratings.
+    adjustedFigures: stats.adjusted_figures === true,
+    adjustedDataDownloaded: stats.adjusted_data_downloaded ?? null,
     currentActivities: adaptCurrentActivities(stats),
 
     assessment: adaptAssessment(stats),
@@ -513,6 +519,33 @@ function adaptStats(stats) {
       updatesByMonth: seriesOverMonths(stats.frequency_old?.updates_per_month, assessedMonths),
     },
     transactionsByMonth: seriesOverMonths(stats.transaction_months_with_year, assessedMonths),
+  }
+}
+
+/**
+ * A raw reporting-org payload with adjusted figures laid over its stats.
+ *
+ * `adjusted` holds replacements for the tests in
+ * comprehensiveness_new_non_gherkin, the ratings in assessment_new that
+ * follow from them, and `not_assessed`: why each test with no result has
+ * none, as { "<group id>": { "<Test name>": "<reason>" } }. Its
+ * `data_downloaded` is when the data behind those figures was downloaded.
+ */
+export function withAdjustedFigures(raw, adjusted) {
+  if (!raw?.stats || !adjusted) return raw
+  return {
+    ...raw,
+    stats: {
+      ...raw.stats,
+      comprehensiveness_new_non_gherkin: {
+        ...raw.stats.comprehensiveness_new_non_gherkin,
+        ...adjusted.comprehensiveness_new_non_gherkin,
+      },
+      assessment_new: adjusted.assessment_new ?? raw.stats.assessment_new,
+      not_assessed: adjusted.not_assessed ?? {},
+      adjusted_figures: true,
+      adjusted_data_downloaded: adjusted.data_downloaded ?? null,
+    },
   }
 }
 

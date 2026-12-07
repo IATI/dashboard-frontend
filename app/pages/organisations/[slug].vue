@@ -2,7 +2,7 @@
 import methodology from '~~/sample-data/methodology.json'
 
 definePageMeta({ active: 'org' })
-const { t, locale } = useI18n({ useScope: 'global' })
+const { t, te, locale } = useI18n({ useScope: 'global' })
 const route = useRoute()
 const slug = route.params.slug
 
@@ -432,6 +432,18 @@ const levelLabel = ({ level, assessed, numerator, denominator }) => (assessed
 
 const notApplicableLabel = component =>
   t(component === 'organisation_fields' ? 'orgTestNoOrganisations' : 'orgTestNoActivities')
+
+// The day the data behind the adjusted figures was downloaded.
+const adjustedDownloadedLabel = computed(() => {
+  const iso = stats.value?.adjustedDataDownloaded
+  if (!iso) return null
+  return new Date(iso)
+    .toLocaleDateString(locale.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+})
+
+/** Why a check has no result, where the data gives a reason we have wording for. */
+const notAssessedReason = test =>
+  test.reason && te(`orgNotAssessed.${test.reason}`) ? t(`orgNotAssessed.${test.reason}`) : null
 
 function testVariant(pct) {
   if (pct >= 80) return 'success'
@@ -1306,7 +1318,7 @@ const dimensions = computed(() =>
                       <!-- Nothing this check applies to: "0 of 0" and a bare "%"
                            read as a failure rather than as not assessed. -->
                       <div v-if="!test.denominator" class="check-score">
-                        <span class="check-score__na">{{ notApplicableLabel(test.component) }}</span>
+                        <span class="check-score__na">{{ notAssessedReason(test) ?? notApplicableLabel(test.component) }}</span>
                       </div>
                       <div v-else class="check-score">
                         <BProgress
@@ -1331,9 +1343,18 @@ const dimensions = computed(() =>
           {{ comprehensivenessSource }}
           <!-- Only when the sentence names a current-activity count, since
                that is the phrase the link explains. -->
+          <template v-if="stats?.currentActivities != null && !stats.adjustedFigures">
+            {{ t('orgCompSourceAllActivities') }}
+          </template>
           <NuxtLink v-if="stats?.currentActivities != null" to="/about#current-activities">
             {{ t('orgCompSourceCurrentLink') }}
           </NuxtLink>
+        </p>
+        <p v-if="stats?.adjustedFigures" class="comp-source">
+          {{ t('orgCompAdjusted') }}
+          <template v-if="adjustedDownloadedLabel">
+            {{ t('orgCompAdjustedDownloaded', { date: adjustedDownloadedLabel }) }}
+          </template>
         </p>
         <p v-if="hierarchyNote" class="comp-source">
           {{ hierarchyNote }}
