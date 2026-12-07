@@ -1367,6 +1367,7 @@ const dimensions = computed(() =>
         <BModal
           v-model="hierarchyDetails"
           :title="t('orgHierarchyDetailsTitle')"
+          size="lg"
           modal-class="iati-design-system--enabled"
         >
           <template #footer>
