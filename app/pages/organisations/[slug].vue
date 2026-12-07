@@ -1226,7 +1226,10 @@ const dimensions = computed(() =>
                   <!-- The curated name where there is one; the API's humanised
                        group id is the fallback for an indicator added upstream
                        before it has been named here. -->
-                  <span class="org">{{ indicatorName(item.groupId) ?? item.indicator }}</span>
+                  <span class="org">
+                    <span class="indicator-cell__number">{{ indicatorNumber(item.groupId) }}</span>
+                    {{ indicatorName(item.groupId) ?? item.indicator }}
+                  </span>
                   <!-- Right-aligned so the names stay scannable down the column -->
                   <BTooltip
                     v-if="indicatorHelp(item.groupId)"

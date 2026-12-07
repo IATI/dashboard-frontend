@@ -88,8 +88,8 @@ const RENUMBERED = {
   '3.3_traceability': '4.9_traceability',
 }
 
-/** '2.4_title' -> '2.4', for display beside the name. */
-export const indicatorNumber = id => id.split('_')[0]
+/** '2.4_title' -> '2.4', for display beside the name. A renumbered id gives its new number. */
+export const indicatorNumber = id => (RENUMBERED[id] ?? id).split('_')[0]
 
 export function useIndicatorHelp() {
   const { locale } = useI18n({ useScope: 'global' })

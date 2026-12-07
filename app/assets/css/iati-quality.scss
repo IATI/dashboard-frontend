@@ -482,6 +482,12 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   justify-content: space-between;
   gap: 10px;
 
+  // The framework's reference number, in a fixed width so the names line up.
+  &__number {
+    display: inline-block; min-width: 2.4em;
+    color: var(--grey-60); font-variant-numeric: tabular-nums;
+  }
+
   &__help {
     flex: 0 0 auto;
     display: inline-flex;
