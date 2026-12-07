@@ -71,7 +71,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-08-01',
   app: {
     head: {
-      title: 'IATI Publishing Quality',
+      title: 'IATI Data Quality Dashboard',
       meta: [
         // Remove when the dashboard goes public. On a GitHub Pages project
         // site this tag, not robots.txt, is what works: crawlers read

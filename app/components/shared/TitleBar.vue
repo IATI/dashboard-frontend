@@ -1,7 +1,14 @@
 <script setup>
-defineProps({
+const props = defineProps({
   eyebrow: { type: String, default: '' },
   title:   { type: String, default: '' },
+})
+
+// The browser title is the page's heading followed by the site name, or the
+// site name alone until the heading is known.
+const { t } = useI18n({ useScope: 'global' })
+useHead({
+  title: () => (props.title ? `${props.title} — ${t('brandDashboard')}` : t('brandDashboard')),
 })
 
 // The bar sits above <main>, so without a name its contents belong to no

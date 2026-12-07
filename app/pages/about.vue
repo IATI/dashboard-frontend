@@ -22,8 +22,6 @@ const { full: fullSite } = usePreviewScope()
 const { seesAll } = useAccess()
 const { indicatorHelp, indicatorNote, componentHelp, indicatorName } = useIndicatorHelp()
 
-useHead({ title: () => `${t('aboutTitle')} — ${t('brandDashboard')}` })
-
 const BANDS = ['good', 'very_good', 'excellent']
 
 // Mirrors the organisation page's panel order, so the dimensions read the same
