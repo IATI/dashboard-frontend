@@ -604,6 +604,7 @@
   "aboutSourceComprehensiveness": "L'exhaustivité est évaluée au moyen de tests exécutés chaque jour sur les données d'un publiant, principalement ceux rédigés dans le dépôt Dashboard Tests.",
   "aboutSourceCurrent": "Une activité est considérée comme en cours si : elle est en cours de mise en œuvre ; sa date de fin prévue ou réelle remonte à moins de douze mois ; ou elle comporte des transactions d'engagement, de versement ou de dépense au cours des douze derniers mois.",
   "orgCompSourceAllActivities": "La traçabilité et les identifiants d'organisation font exception : ils sont actuellement évalués sur l'ensemble des activités, et non sur les seules activités en cours.",
+  "footerDataDownloaded": "Généré à partir des données téléchargées le {date} (à {time} UTC). Il s'agit de l'heure de début du téléchargement. Les modifications apportées après cette heure peuvent ne pas être prises en compte.",
   "orgCompAdjustedDownloaded": "Ces quatre indicateurs utilisent des données téléchargées le {date}.",
   "orgCompAdjusted": "Quatre indicateurs de cette page tiennent déjà compte des changements convenus lors de la consultation : les stratégies par pays, les budgets par pays, les identifiants d'organisation et la traçabilité. Tant que le développement de l'infrastructure du tableau de bord se poursuit, ces indicateurs sont calculés séparément du reste du tableau de bord et peuvent donc être mis à jour à un moment légèrement différent des autres chiffres de cette page.",
   "orgCompSourceCurrentLink": "Ce qui constitue une activité en cours",

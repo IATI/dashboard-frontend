@@ -1359,3 +1359,7 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
 // of its own.
 .about-table { margin-top: 16px }
 .about-dimension .about-table { margin-top: 0 }
+
+// When the data behind the figures was downloaded, on its own line above the
+// footer links.
+.iati-footer__data-date { flex-basis: 100%; margin: 0 0 12px; font-size: .85rem }

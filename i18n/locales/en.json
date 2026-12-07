@@ -604,6 +604,7 @@
   "aboutSourceCurrent": "Current activities are defined as: activities which are ongoing; where the planned or actual end date is less than 12 months ago; or with commitment, disbursement or expenditure transactions in the last 12 months.",
   "orgCompSourceCurrentLink": "What counts as a current activity",
   "orgCompSourceAllActivities": "Traceability and organisation identifiers are the exceptions: they are currently assessed against all activities, not only current ones.",
+  "footerDataDownloaded": "Generated from data downloaded on {date} (at {time} UTC). This is the time the download started. Any changes made after this time may not be reflected.",
   "orgCompAdjustedDownloaded": "These four indicators use data downloaded on {date}.",
   "orgCompAdjusted": "Four indicators on this page already reflect changes agreed during the consultation: country strategies, country budgets, organisation identifiers and traceability. While the Dashboard back-end continues to be developed, these indicators are calculated separately from the rest of the Dashboard, so they may be updated at a slightly different time from the other figures on this page.",
   "orgCompHierarchyRestricted": "This organisation publishes activities with multiple hierarchies. Some indicators have been restricted to exclude activities at particular hierarchies. Open an indicator for details. Get in touch with {email} if you would like to make any changes.",

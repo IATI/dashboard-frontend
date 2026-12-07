@@ -1,5 +1,15 @@
 <script setup>
 const { t, locale, setLocale } = useI18n({ useScope: 'global' })
+
+const { data: downloaded } = useDataDownloaded()
+const downloadedLabel = computed(() => {
+  if (!downloaded.value) return null
+  const at = new Date(downloaded.value)
+  return t('footerDataDownloaded', {
+    date: at.toLocaleDateString(locale.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+    time: at.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }),
+  })
+})
 </script>
 
 <template>
@@ -7,6 +17,7 @@ const { t, locale, setLocale } = useI18n({ useScope: 'global' })
     <div class="iati-brand-background__content">
       <div class="iati-footer__section iati-footer__section--last">
         <div class="iati-footer__container">
+          <p v-if="downloadedLabel" class="iati-footer__data-date">{{ downloadedLabel }}</p>
           <nav :aria-label="t('navFooterLabel')">
             <ul class="iati-piped-list iati-footer__legal-nav">
               <li><a href="https://web-terms.iatistandard.org/en/latest/privacy-policy/">Privacy</a></li>
