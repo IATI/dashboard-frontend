@@ -7,8 +7,15 @@
     "excellent": 3
   },
   "dimensions": {
+    "_comment": "Phase 3 methodology, as set out in IATI-Stats issue 208. The overall category needs three of the four dimensions to reach it, and all four for excellent.",
+    "availability": {
+      "_comment": "Two steps. A gate: every file downloads and none has a critical error. Then a grade, by the share of files with an error."
+    },
     "timeliness": {
-      "_comment": "Banded on its weakest component, as the API bands it. The frequency component is rescored client-side from stats.frequency_old: frequency_new under-reports recent updates for publishers that in fact publish monthly."
+      "_comment": "For good and very good, either frequency or time lag is enough; excellent needs both. The thresholds below are for publishers of USD 50 million a year or more. Below that, good is annual updates or data within a year. The API applies the rule; this file only describes it."
+    },
+    "comprehensiveness": {
+      "_comment": "The weakest of its four components. Organisation fields and advanced fields have no good threshold."
     }
   },
   "components": {
@@ -29,26 +36,27 @@
       }
     },
     "no_errors": {
-      "unit": "boolean",
+      "_comment": "A ceiling, not a floor: the largest share of files (percent) that may have an error.",
+      "unit": "max_share",
       "thresholds": {
-        "good": true,
-        "very_good": true,
-        "excellent": true
+        "good": 50,
+        "very_good": 10,
+        "excellent": 0
       }
     },
     "timeliness": {
       "unit": "enum",
       "thresholds": {
-        "good": "one_quarter",
-        "very_good": "one_month",
+        "good": "six_months",
+        "very_good": "one_quarter",
         "excellent": "one_month"
       }
     },
     "frequency": {
       "unit": "enum",
       "thresholds": {
-        "good": "quarterly",
-        "very_good": "monthly",
+        "good": "six_monthly",
+        "very_good": "quarterly",
         "excellent": "monthly"
       }
     },
@@ -70,9 +78,9 @@
       }
     },
     "organisation_fields": {
+      "_comment": "No 'good' threshold — organisation fields do not hold a publisher below good.",
       "unit": "percent",
       "thresholds": {
-        "good": 40,
         "very_good": 60,
         "excellent": 75
       }
@@ -80,15 +88,15 @@
     "basic_fields": {
       "unit": "percent",
       "thresholds": {
-        "good": 90,
-        "very_good": 95,
-        "excellent": 99
+        "good": 80,
+        "very_good": 90,
+        "excellent": 95
       }
     },
     "financial_fields": {
       "unit": "percent",
       "thresholds": {
-        "good": 60,
+        "good": 50,
         "very_good": 70,
         "excellent": 90
       }

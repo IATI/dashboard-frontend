@@ -48,29 +48,28 @@
     "2.13_tied_status": "Tied status",
     "3.1_commitments": "Commitments",
     "3.2_disbursements_and_expenditures": "Disbursements and expenditures",
-    "3.3_traceability": "Traceability",
     "3.4_project_budgets": "Project budgets",
     "4.1_contact_info": "Contact info",
     "4.2_location": "Location (sub-national)",
-    "4.3_capital_spend": "Capital spend",
-    "4.4_recipient_language": "Recipient language",
+    "4.3_capital_spend": "Capital spend (percentage)",
     "4.5_results": "Results",
     "4.6_conditions": "Conditions",
     "4.7_organisation_identifiers": "Organisation identifiers",
-    "4.8_documents": "Documents"
+    "4.8_documents": "Documents",
+    "4.9_traceability": "Traceability"
   },
   "componentHelp": {
     "downloadable": "Every registered file could be downloaded from the organisation's server.",
     "no_critical_errors": "The files are valid against the IATI schema. Files that are not valid are not available in the IATI Datastore.",
-    "no_errors": "The IATI Validator reports no errors. IATI Validator errors are (in most cases) fairly basic structural issues.",
+    "no_errors": "The share of files in which the IATI Validator reports an error. IATI Validator errors are (in most cases) fairly basic structural issues.",
     "frequency": "How often the organisation updates its files.",
     "timeliness": "How old financial data is when it's published (e.g. one month in arrears).",
     "coverage": "Published spending as a share of an independent reference figure for the same period.",
     "disaggregation": "How many quarters a year the financial data is broken down into, over five years.",
-    "organisation_fields": "The organisation file: strategic documents and forward budgets for the organisation as a whole.",
+    "organisation_fields": "The organisation file: strategic documents and forward budgets for the organisation as a whole. Not required to achieve the “good” category.",
     "basic_fields": "The fields required to identify an activity and ensure comparability across organisations. Expected on almost every activity.",
-    "financial_fields": "Commitments, disbursements and expenditure, forward budgets, and traceability.",
-    "advanced_fields": "Fields that take more effort to publish but make the data useful to far more people. Not required to achieve the “good” category."
+    "financial_fields": "Commitments, disbursements and expenditure, and forward budgets.",
+    "advanced_fields": "Fields that take more effort to publish but make the data useful to far more people, including traceability. Not required to achieve the “good” category."
   },
   "indicatorHelp": {
     "1.1_organisation_strategy": "The organisation file links to the organisation strategy.",
@@ -94,30 +93,36 @@
     "2.11_flow_type": "Each activity reports the flow type (e.g. ODA, other official flows).",
     "2.12_finance_type": "Each activity reports the finance type (e.g. grant, loan).",
     "2.13_tied_status": "Each activity reports the tied status (e.g. tied, untied, partially tied).",
-    "3.1_commitments": "Each activity reports commitments.",
+    "3.1_commitments": "Each activity reports commitments, outgoing or incoming.",
     "3.2_disbursements_and_expenditures": "Each activity reports disbursements or expenditure.",
-    "3.3_traceability": "The share of spending traceable to the partners who received it; for organisations that receive funding rather than provide it, whether the funder is identified.",
     "3.4_project_budgets": "Each activity reports forward budgets, annually and quarterly.",
     "4.1_contact_info": "Each activity reports contact information.",
     "4.2_location": "Each activity reports the sub-national location, as a point, an administrative area or a location identifier.",
-    "4.3_capital_spend": "Each activity reports capital spend.",
-    "4.4_recipient_language": "Each activity reports the title and description in an official language of the recipient country.",
+    "4.3_capital_spend": "Each activity reports the percentage of its commitment that is capital spending.",
     "4.5_results": "Each activity reports results (e.g. indicators, baselines, actuals).",
     "4.6_conditions": "Each activity reports conditions.",
     "4.7_organisation_identifiers": "Organisation references are valid organisation identifiers, so the same institution can be recognised across publishers.",
-    "4.8_documents": "Each activity links to its documents: budget, conditions, tender, contract, objectives, impact appraisal, evaluation and results."
+    "4.8_documents": "Each activity links to its documents: budget, conditions, tender, contract, objectives, impact appraisal, evaluation and results.",
+    "4.9_traceability": "The share of spending traceable to the partners who received it; for organisations that receive funding rather than provide it, whether the funder is identified."
   },
   "indicatorNote": {
-    "1.3_allocation_policy": "Propose to exclude for NGOs and INGOs under the framework; note that this exclusion has not yet been implemented.",
-    "1.4_procurement_policy": "Propose to exclude for NGOs and INGOs under the framework; note that this exclusion has not yet been implemented.",
-    "1.5_country_strategy_or_mou": "Propose to exclude for NGOs and INGOs under the framework; note that this exclusion has not yet been implemented.",
+    "1.3_allocation_policy": "Not assessed for NGOs (organisation types 21 to 24).",
+    "1.4_procurement_policy": "Not assessed for NGOs (organisation types 21 to 24).",
+    "1.5_country_strategy_or_mou": "NGOs (organisation types 21 to 24) will not be assessed on this indicator; note that this has not yet been implemented.",
     "1.6_audit": "Propose to exclude for NGOs under the framework; note that this exclusion has not yet been implemented.",
-    "1.7_organisation_budget": "Propose to assess NGOs on the previous year rather than on forward projections under the framework; note that this distinction has not yet been implemented. Years forward are counted from the date of assessment rather than the date of the data.",
-    "1.8_country_budgets": "Propose to exclude for NGOs and INGOs under the framework; note that this exclusion has not yet been implemented.",
-    "3.3_traceability": "Direction of traceability expected is according to the reporting organisation type: downwards to partners for governments and foundations, upwards to funders for NGOs and the private sector, in both directions for multilaterals and public-private partnerships. Not measured against the same activities as the other indicators: the downward half covers the organisation's whole history, and the upward half uses a different definition of a current activity.",
+    "1.7_organisation_budget": "NGOs (organisation types 21 to 24) are assessed on a total budget for the previous year instead of forward budgets. WHO, FAO, ILO, UNESCO and UNIDO, whose governing bodies approve budgets for two years, are not assessed on the third year. Years forward are counted from the date of assessment rather than the date of the data.",
+    "1.8_country_budgets": "NGOs (organisation types 21 to 24) will not be assessed on this indicator; note that this has not yet been implemented. WHO, FAO, ILO, UNESCO and UNIDO, whose governing bodies approve budgets for two years, will not be assessed on the third year; this has also not yet been implemented.",
     "3.4_project_budgets": "How far forward a budget reaches is counted from the date of assessment rather than the date of the data.",
-    "4.6_conditions": "Assessed only for activities valued at USD 100,000 or more. The threshold is provisional and subject to consultation.",
-    "4.8_documents": "Four of the eight document types are assessed only for activities valued at USD 100,000 or more; the threshold is provisional. The types follow those applied to government donors, and which are reasonable to expect of other organisation types remains subject to consultation.",
-    "4.7_organisation_identifiers": "Measured across all of this organisation's activities rather than only its current ones, unlike every other activity-level indicator."
+    "4.6_conditions": "Assessed only for activities valued at USD 1 million or more.",
+    "4.8_documents": "Conditions and evaluation documents are assessed only for activities valued at USD 1 million or more, and impact appraisals only for activities of USD 100 million or more. Tender and contract documents are assessed for activities of USD 100,000 or more. The types follow those applied to government donors, and which are reasonable to expect of other organisation types remains under review.",
+    "4.7_organisation_identifiers": "Measured across all of this organisation's activities rather than only its current ones, unlike every other activity-level indicator.",
+    "4.9_traceability": "Direction of traceability expected is according to the reporting organisation type: downwards to partners for governments and foundations, upwards to funders for NGOs and the private sector, in both directions for multilaterals and public-private partnerships. Not measured against the same activities as the other indicators: the downward half covers the organisation's whole history, and the upward half uses a different definition of a current activity."
+  },
+  "testName": {
+    "_comment": "Display names for individual tests, keyed on the name the API sends (the scenario name in IATI/dashboard-tests, or the label set in IATI-Stats for the four calculated indicators). A test with no entry is shown under the API's own name, so only the names that need rewording are listed here. If a scenario is reworded upstream, its entry here stops matching and needs updating.",
+    "Country Strategy or MOU": "A country strategy or memorandum of understanding is published for each expected country",
+    "Capital spend is present": "Capital spend percentage is present",
+    "Implementing Org Transaction Valid Refs": "Implementing organisations have a valid identifier",
+    "Receiver Org Transaction Valid Refs": "Receiver organisations on disbursements have a valid identifier"
   }
 }

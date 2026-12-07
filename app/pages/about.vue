@@ -29,9 +29,9 @@ const BANDS = ['good', 'very_good', 'excellent']
 // Mirrors the organisation page's panel order, so the dimensions read the same
 // way in both places.
 const DIMENSIONS = [
-  { id: 'availability',      why: 'aboutDimAvailabilityWhy',
+  { id: 'availability',      why: 'aboutDimAvailabilityWhy', note: 'aboutDimAvailabilityRule',
     components: ['downloadable', 'no_critical_errors', 'no_errors'] },
-  { id: 'timeliness',        why: 'aboutDimTimelinessWhy',
+  { id: 'timeliness',        why: 'aboutDimTimelinessWhy', note: 'aboutDimTimelinessRule',
     components: ['frequency', 'timeliness'] },
   { id: 'coverage',          why: 'aboutDimCoverageWhy',
     components: ['coverage', 'disaggregation'] },
@@ -43,9 +43,9 @@ const DIMENSIONS = [
  * How one component's requirement for one band reads.
  *
  * Empty string, not a dash, where a band asks nothing of a component: the
- * cell is genuinely blank, and the intro says so. Advanced fields is the only
- * one today — it has no "good" threshold, because the first star does not
- * require it.
+ * cell is genuinely blank, and the intro says so. Organisation fields and
+ * advanced fields have no "good" threshold, because the first star does not
+ * require them.
  */
 function threshold(componentId, band) {
   const meta = methodology.components[componentId]
@@ -54,6 +54,10 @@ function threshold(componentId, band) {
   if (meta.unit === 'percent') return `${value}%`
   if (meta.unit === 'count')   return t('aboutThresholdQuarters', { n: value })
   if (meta.unit === 'boolean') return t('aboutThresholdAll')
+  // A ceiling rather than a floor: the share of files that may have an error.
+  if (meta.unit === 'max_share') {
+    return value === 0 ? t('aboutThresholdNoFiles') : t('aboutThresholdMaxShare', { value })
+  }
   return t(labelKey('value', value))
 }
 
@@ -205,6 +209,8 @@ const VALIDATOR_URL = 'https://validator.iatistandard.org/'
           <section v-for="dim in dimensions" :key="dim.id" class="about-dimension">
             <h3 class="about-dimension__title">{{ dim.label }}</h3>
             <p class="about-dimension__why">{{ t(dim.why) }}</p>
+            <!-- How the components combine, where it is more than "all of them" -->
+            <p v-if="dim.note" class="about-dimension__why">{{ t(dim.note) }}</p>
             <div class="iati-table">
               <table class="about-table">
               <caption class="visually-hidden">{{ dim.label }}</caption>

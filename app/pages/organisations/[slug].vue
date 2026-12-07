@@ -145,7 +145,7 @@ const comprehensivenessSource = computed(() => {
 // What each indicator measures, from i18n/locales/indicators.<lang>.json —
 // the same text the table on /about shows. Keyed on the stable group id rather
 // than the displayed name.
-const { indicatorHelp, indicatorName } = useIndicatorHelp()
+const { indicatorHelp, indicatorName, testName } = useIndicatorHelp()
 
 /**
  * The hierarchy level an indicator is not assessed at for this publisher, or
@@ -430,42 +430,59 @@ const publisherID       = computed(() => identity.value?.iatiIdentifier ?? '')
 // Teal is the base. The three bands above it tint the hero card progressively
 // greener — see iati-quality.scss for why the common band stays neutral.
 // What is holding the overall band where it is, and what the next rung up would
-// be. The overall band is the weakest dimension's, so the dimensions sitting at
-// that band are the ones in the way — usually one, sometimes several.
+// be. The overall band needs three of the four dimensions to reach it, and all
+// four for the top band, so the dimensions still below the next rung are the
+// candidates — and often not all of them have to move.
 const BAND_LADDER_UP = ['needs_improvement', 'good', 'very_good', 'excellent']
-
-const limitingDimensions = computed(() => {
-  const band = overall.value?.category
-  if (!band) return []
-  return dimensions.value.filter(d => d.category === band).map(d => d.label)
-})
+const DIMENSIONS_ASSESSED = 4
 
 const nextBandUp = computed(() => {
   const i = BAND_LADDER_UP.indexOf(overall.value?.category)
   return i >= 0 && i < BAND_LADDER_UP.length - 1 ? BAND_LADDER_UP[i + 1] : null
 })
 
-// "Availability", or "Availability and Timeliness" — and the locale's own
-// conjunction, rather than a hard-coded "and".
-const limitingList = computed(() => {
-  const names = limitingDimensions.value
-  if (names.length < 2) return names[0] ?? ''
-  const fmt = new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' })
-  return fmt.format(names)
+// The dimensions below the next band, and how many of them have to reach it.
+// A dimension that is not measured (coverage, with no reference figure) counts
+// as not having reached the band, but is not something to "focus on", so it is
+// left out of the names while still counting against the total.
+const focus = computed(() => {
+  const target = BAND_LADDER_UP.indexOf(nextBandUp.value)
+  if (target < 0) return null
+  const rank = d => BAND_LADDER_UP.indexOf(d.category)
+  const reached = dimensions.value.filter(d => rank(d) >= target).length
+  const below = dimensions.value.filter(d => rank(d) < target)
+  const required = nextBandUp.value === 'excellent' ? DIMENSIONS_ASSESSED : DIMENSIONS_ASSESSED - 1
+  return { names: below.map(d => d.label), needed: required - reached }
 })
+
+// "Availability", or "Availability and Timeliness" — and the locale's own
+// conjunction, rather than a hard-coded "and". A disjunction where only some of
+// them have to move: "Availability or Timeliness".
+function listOf(names, type) {
+  if (names.length < 2) return names[0] ?? ''
+  return new Intl.ListFormat(locale.value, { style: 'long', type }).format(names)
+}
 
 const methodologyFocus = computed(() => {
   if (!overall.value?.category || loading.value) return null
   const name = orgName.value
   if (!nextBandUp.value) return t('methodologyTop', { name })
-  if (!limitingDimensions.value.length) return null
-  const key = limitingDimensions.value.length === 1 ? 'methodologyFocusOne' : 'methodologyFocusMany'
-  return t(key, {
+  const { names, needed } = focus.value ?? { names: [], needed: 0 }
+  // Nothing to say where the figures do not add up to a clear instruction: the
+  // API has not caught up with the rule, or the gap cannot be closed by the
+  // measured dimensions alone.
+  if (needed < 1 || needed > names.length) return null
+  const params = {
     name,
     from: t(labelKey('category', overall.value.category)),
     to:   t(labelKey('category', nextBandUp.value)),
-    dimensions: limitingList.value,
-  })
+  }
+  if (needed === names.length) {
+    const key = names.length === 1 ? 'methodologyFocusOne' : 'methodologyFocusMany'
+    return t(key, { ...params, dimensions: listOf(names, 'conjunction') })
+  }
+  const key = needed === 1 ? 'methodologyFocusAnyOne' : 'methodologyFocusAnySome'
+  return t(key, { ...params, n: needed, dimensions: listOf(names, 'disjunction') })
 })
 
 const heroBandClass = computed(() =>
@@ -499,6 +516,7 @@ function displayValue(id, value) {
   if (typeof value === 'boolean') return value ? '✓' : '✗'
   if (typeof value === 'string')  return t(labelKey('value', value))
   if (COMPONENT_UNIT[id])         return t(COMPONENT_UNIT[id], value)
+  if (methodology.components[id]?.unit === 'max_share') return t('valueShareOfFiles', { value })
   return methodology.components[id]?.unit === 'percent' ? `${value}%` : String(value)
 }
 
@@ -515,6 +533,9 @@ function starTooltips(id) {
     if (meta.unit === 'percent') return t('starRequiresPercent', { value: threshold })
     if (meta.unit === 'count')   return t('starRequiresCount',   { value: threshold })
     if (meta.unit === 'boolean') return t('starRequiresPass')
+    if (meta.unit === 'max_share') {
+      return threshold === 0 ? t('starRequiresNoFiles') : t('starRequiresMaxShare', { value: threshold })
+    }
     return t('starRequiresValue', { value: t(labelKey('value', threshold)) })
   })
 }
@@ -1253,7 +1274,7 @@ const dimensions = computed(() =>
                 </p>
                 <ul class="test-list">
                   <li v-for="test in item.tests" :key="test.id" class="test-list__item">
-                    <span class="test-list__name">{{ test.name }}</span>
+                    <span class="test-list__name">{{ testName(test.name) ?? test.name }}</span>
                     <!-- Each check has its own denominator: `None` excludes the
                          activities it does not apply to, so this is not the
                          publisher's activity count and varies check to check. -->
@@ -1280,7 +1301,7 @@ const dimensions = computed(() =>
                       <div v-else class="check-score">
                         <BProgress
                           class="check-score__bar" :max="100" height=".7rem"
-                          :aria-label="t('ariaIndicatorBar', { name: test.name, pct: test.value })"
+                          :aria-label="t('ariaIndicatorBar', { name: testName(test.name) ?? test.name, pct: test.value })"
                         >
                           <BProgressBar :value="test.value" :variant="testVariant(test.value)" />
                         </BProgress>
