@@ -26,6 +26,11 @@ export default defineNuxtConfig({
       // consultation closes; NUXT_PUBLIC_SHOW_DEV_BANNER=false turns it off
       // without a code change.
       showDevBanner: true,
+      // Opens every organisation's page without signing in, and hides the
+      // sign-in button. For a deployment on a hostname that is not registered
+      // with IATI Account, where sign-in cannot work. Off by default;
+      // NUXT_PUBLIC_OPEN_ACCESS=true turns it on.
+      openAccess: false,
       // Accounts that see every organisation rather than only their own.
       // Comma-separated, and overridable with NUXT_PUBLIC_ALL_ORGS_EMAILS, so
       // an account can be added for a deployment without a code change. Ships

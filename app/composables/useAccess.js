@@ -21,15 +21,26 @@
  * crawlers find the sign-in prompt. Making this a real control needs
  * authentication in front of the data API, which is not in this repository.
  */
+/**
+ * Whether this deployment is open to everyone without signing in.
+ * See openAccess in nuxt.config.ts.
+ */
+export function useOpenAccess() {
+  const { public: { openAccess } } = useRuntimeConfig()
+  // A value set through the environment can arrive as a string.
+  return openAccess === true || openAccess === 'true'
+}
+
 export function useAccess() {
   const { user, ready, error: authError } = useAuth()
   const { slugs, state: scopeState, error: scopeError } = useMyPublishers()
   const { public: { allOrgsEmails } } = useRuntimeConfig()
+  const open = useOpenAccess()
 
   const allowList = computed(() => parseAllowList(allOrgsEmails))
-  const seesAll = computed(() => seesAllOrgs(user.value, allowList.value))
+  const seesAll = computed(() => open || seesAllOrgs(user.value, allowList.value))
 
-  const status = computed(() => accessStatus({
+  const status = computed(() => open ? 'all' : accessStatus({
     ready: ready.value,
     user: user.value,
     allowList: allowList.value,
