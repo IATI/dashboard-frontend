@@ -534,6 +534,10 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
     & + & { border-top: 1px solid var(--grey-20) }
   }
   &__name  { flex: 1; min-width: 0 }
+  &__levels {
+    display: block; font-size: .76rem; color: var(--grey-60);
+    font-variant-numeric: tabular-nums;
+  }
   &__score {
     width: 210px; flex-shrink: 0; display: flex; justify-content: flex-end;
     @media (max-width: 575.98px) { width: 120px }

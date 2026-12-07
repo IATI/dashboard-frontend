@@ -415,6 +415,11 @@ const coverageGenerated = computed(() => {
 // checks are counted against organisation records, every other component
 // against activities — confirmed by their denominators (USAID: 2 organisations
 // against 56,577 activities).
+// One hierarchy level's result for a check, for the line under its name.
+const levelLabel = ({ level, assessed, numerator, denominator }) => (assessed
+  ? t('orgTestLevelCount', { level, n: numerator.toLocaleString(), total: denominator.toLocaleString() })
+  : t('orgTestLevelNotAssessed', { level }))
+
 const notApplicableLabel = component =>
   t(component === 'organisation_fields' ? 'orgTestNoOrganisations' : 'orgTestNoActivities')
 
@@ -1267,7 +1272,14 @@ const dimensions = computed(() =>
                 </p>
                 <ul class="test-list">
                   <li v-for="test in item.tests" :key="test.id" class="test-list__item">
-                    <span class="test-list__name">{{ testName(test.name) ?? test.name }}</span>
+                    <span class="test-list__name">
+                      {{ testName(test.name) ?? test.name }}
+                      <!-- The same check at each hierarchy level, for a
+                           publisher with more than one. -->
+                      <span v-if="test.byLevel?.length" class="test-list__levels">
+                        {{ test.byLevel.map(levelLabel).join(' · ') }}
+                      </span>
+                    </span>
                     <!-- Each check has its own denominator: `None` excludes the
                          activities it does not apply to, so this is not the
                          publisher's activity count and varies check to check. -->

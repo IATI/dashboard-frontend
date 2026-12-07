@@ -289,11 +289,19 @@ function testGroupMeta(groupId) {
  *
  * 3.3 and 4.7 appear here as empty objects and are skipped;
  * comprehensiveness_new_non_gherkin holds their real figures.
+ *
+ * For a publisher with more than one hierarchy level, each check also carries
+ * `byLevel`: the same counts for each level, from stats.by_hierarchy. Those
+ * counts ignore the agreed exclusions, so an excluded level is marked
+ * `assessed: false` and its counts left out.
  */
 function gherkinRows(stats) {
   const rows = []
   const groups = stats.gherkin_tests_hierarchy_exclusions ?? stats.gherkin_tests ?? {}
   const nonGherkin = stats.comprehensiveness_new_non_gherkin ?? {}
+  const byHierarchy = stats.by_hierarchy ?? {}
+  const levels = Object.keys(byHierarchy).sort()
+  const exclusions = stats.hierarchy_exclusions ?? {}
 
   for (const [groupId, tests] of Object.entries(groups)) {
     // Not a check — it reports how many activities count as current
@@ -313,10 +321,30 @@ function gherkinRows(stats) {
         numerator: passed,
         denominator,
         value: denominator ? Math.round((100 * passed) / denominator) : null,
+        byLevel: levels.length > 1
+          ? levels.map(level => levelCounts(
+            level,
+            byHierarchy[level]?.gherkin_tests?.[groupId]?.[name],
+            String(exclusions[groupId] ?? '') === level,
+          ))
+          : [],
       })
     }
   }
   return rows
+}
+
+/** One check's pass count and number assessed at one hierarchy level. */
+function levelCounts(level, counts, excluded) {
+  const passed = counts?.True ?? 0
+  const denominator = passed + (counts?.False ?? 0)
+  const assessed = !excluded && denominator > 0
+  return {
+    level,
+    assessed,
+    numerator: assessed ? passed : null,
+    denominator: assessed ? denominator : null,
+  }
 }
 
 /**
