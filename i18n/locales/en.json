@@ -580,7 +580,6 @@
   "orgHierarchyAssessed": "Assessed",
   "orgHierarchyNotAssessed": "Not assessed",
   "orgHierarchyOthers": "All other indicators are assessed for activities at every hierarchy. Get in touch with {email} if you would like to make any changes.",
-  "orgTestHierarchyExcluded": "For this organisation, this indicator is not assessed for activities at hierarchy {level}.",
   "aboutDraftGithubLink": "indicators on GitHub",
   "aboutThresholdNotRequired": "Not required to achieve this category",
   "aboutDraftMore": "The information below provides more detail on how the assessment is calculated for each organisation. If you cannot use GitHub, want to share feedback privately, or have further questions, please email",

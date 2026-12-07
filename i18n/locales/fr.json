@@ -581,7 +581,6 @@
   "orgHierarchyAssessed": "Évalué",
   "orgHierarchyNotAssessed": "Non évalué",
   "orgHierarchyOthers": "Tous les autres indicateurs sont évalués pour les activités de tous les niveaux hiérarchiques. Contactez {email} si vous souhaitez apporter des modifications.",
-  "orgTestHierarchyExcluded": "Pour cette organisation, cet indicateur n'est pas évalué pour les activités de niveau hiérarchique {level}.",
   "aboutDraftGithubLink": "indicateur sur GitHub",
   "aboutThresholdNotRequired": "Non requis pour atteindre cette catégorie",
   "aboutDraftMore": "Les informations ci-dessous expliquent plus en détail comment l'évaluation est calculée pour chaque organisation. Si vous ne pouvez pas utiliser GitHub, si vous souhaitez transmettre vos retours en privé ou si vous avez d'autres questions, écrivez à",

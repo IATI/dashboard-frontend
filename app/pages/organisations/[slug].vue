@@ -148,17 +148,6 @@ const comprehensivenessSource = computed(() => {
 const { indicatorHelp, indicatorName, testName } = useIndicatorHelp()
 
 /**
- * The hierarchy levels an indicator is not assessed at for this publisher, as
- * "1" or "2 and 3", or null. Agreed per publisher, so the figures below it are
- * not measured against the activities at those levels — said in the expanded
- * row, where the figures it qualifies are.
- */
-const hierarchyExclusion = (groupId) => {
-  const levels = stats.value?.hierarchyExclusions?.[groupId]
-  return levels?.length ? listOf(levels, 'conjunction') : null
-}
-
-/**
  * Whether this publisher's indicators are narrowed by hierarchy, for the note
  * under the comprehensiveness panel.
  *
@@ -1285,21 +1274,16 @@ const dimensions = computed(() =>
                 </div>
               </template>
               <template #row-expansion="{ item }">
-                <!-- Why this indicator's figures cover fewer activities than
-                     the publisher has: it is not assessed at one hierarchy
-                     level, by agreement. -->
-                <p v-if="hierarchyExclusion(item.groupId)" class="test-list__exclusion">
-                  {{ t('orgTestHierarchyExcluded', { level: hierarchyExclusion(item.groupId) }) }}
-                </p>
                 <ul class="test-list">
                   <li v-for="test in item.tests" :key="test.id" class="test-list__item">
                     <span class="test-list__name">
                       {{ testName(test.name) ?? test.name }}
                       <!-- The same check at each hierarchy level, for a
                            publisher with more than one. -->
-                      <span v-if="test.byLevel?.length" class="test-list__levels">
-                        {{ test.byLevel.map(levelLabel).join(' · ') }}
-                      </span>
+                      <span
+                        v-for="byLevel in test.byLevel" :key="byLevel.level"
+                        class="test-list__level"
+                      >{{ levelLabel(byLevel) }}</span>
                     </span>
                     <!-- Each check has its own denominator: `None` excludes the
                          activities it does not apply to, so this is not the
