@@ -148,13 +148,15 @@ const comprehensivenessSource = computed(() => {
 const { indicatorHelp, indicatorName, testName } = useIndicatorHelp()
 
 /**
- * The hierarchy level an indicator is not assessed at for this publisher, or
- * null. Agreed per publisher, so the figures below it are not measured against
- * the activities at that level — said in the expanded row, where the figures
- * it qualifies are.
+ * The hierarchy levels an indicator is not assessed at for this publisher, as
+ * "1" or "2 and 3", or null. Agreed per publisher, so the figures below it are
+ * not measured against the activities at those levels — said in the expanded
+ * row, where the figures it qualifies are.
  */
-const hierarchyExclusion = groupId =>
-  (groupId ? stats.value?.hierarchyExclusions?.[groupId] ?? null : null)
+const hierarchyExclusion = (groupId) => {
+  const levels = stats.value?.hierarchyExclusions?.[groupId]
+  return levels?.length ? listOf(levels, 'conjunction') : null
+}
 
 /**
  * Whether this publisher's indicators are narrowed by hierarchy, for the note

@@ -325,13 +325,21 @@ function gherkinRows(stats) {
           ? levels.map(level => levelCounts(
             level,
             byHierarchy[level]?.gherkin_tests?.[groupId]?.[name],
-            String(exclusions[groupId] ?? '') === level,
+            excludedLevels(exclusions[groupId]).includes(level),
           ))
           : [],
       })
     }
   }
   return rows
+}
+
+/**
+ * The hierarchy levels an indicator is not assessed at, from one value of
+ * stats.hierarchy_exclusions: "1", or "2;3" for more than one level.
+ */
+function excludedLevels(value) {
+  return String(value ?? '').split(';').map(level => level.trim()).filter(Boolean)
 }
 
 /** One check's pass count and number assessed at one hierarchy level. */
@@ -429,13 +437,12 @@ function adaptStats(stats) {
     // Shape of the dataset: how deep the activity hierarchy goes, which version(s)
     // are published, and the span of dates the data covers.
     hierarchyLevels: Object.keys(stats.hierarchies ?? {}).map(Number).filter(Boolean).sort(),
-    // Indicator id -> the hierarchy level it is not assessed at for this
-    // publisher, as agreed with them. Arrives with the level as a string.
-    // Empty for most publishers.
+    // Indicator id -> the hierarchy levels it is not assessed at for this
+    // publisher, as agreed with them. Empty for most publishers.
     hierarchyExclusions: Object.fromEntries(
       Object.entries(stats.hierarchy_exclusions ?? {})
-        .map(([indicator, level]) => [indicator, String(level)])
-        .filter(([, level]) => level),
+        .map(([indicator, value]) => [indicator, excludedLevels(value)])
+        .filter(([, levels]) => levels.length),
     ),
     activitiesByHierarchy: stats.hierarchies ?? null,
     versions: Object.keys(stats.versions ?? {}).sort(),
