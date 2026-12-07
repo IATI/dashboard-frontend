@@ -1100,7 +1100,7 @@ const dimensions = computed(() =>
                 >
                   <span class="quarter-grid__fill" :style="{ width: `${(n / 4) * 100}%` }" />
                 </span>
-                <span class="quarter-grid__label">{{ year }} · {{ n }}/4</span>
+                <span class="quarter-grid__label">{{ year }} · {{ t('orgTestCount', { n, total: 4 }) }}</span>
               </div>
             </div>
             <p class="measure__note">
