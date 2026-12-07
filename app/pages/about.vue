@@ -139,21 +139,18 @@ const VALIDATOR_URL = 'https://validator.iatistandard.org/'
     <main class="main">
       <p class="about-lead">{{ t('aboutLead') }}</p>
 
-      <!-- First, before any of the detail: these numbers are not final. -->
+      <!-- First, before any of the detail: what organisations are asked to do. -->
       <BAlert :model-value="true" variant="warning" class="about-draft">
         <h2 class="about-draft__title">{{ t('aboutDraftTitle') }}</h2>
         <p>{{ t('aboutDraftBody') }}</p>
-        <!-- GitHub first: the consultation happens there, one issue per
-             indicator and per component. The support address is the fallback
-             for anyone who cannot use it, rather than the first thing offered.
-             Both links sit inside the sentence as slots rather than trailing
-             it, so a translation can place them where its grammar needs. -->
+        <!-- GitHub first: issues are raised there, one per indicator and per
+             component. The support address is the fallback for anyone who
+             cannot use it, rather than the first thing offered. The link sits
+             inside the sentence as a slot rather than trailing it, so a
+             translation can place it where its grammar needs. -->
         <i18n-t keypath="aboutDraftFeedback" tag="p" scope="global">
           <template #github>
             <a :href="FEEDBACK_URL">{{ t('aboutDraftGithubLink') }}</a>
-          </template>
-          <template #connect>
-            <a :href="CONNECT_URL" target="_blank" rel="noopener">{{ t('aboutDraftConnectLink') }}</a>
           </template>
         </i18n-t>
         <p class="mb-0">
