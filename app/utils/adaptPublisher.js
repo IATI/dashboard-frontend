@@ -157,20 +157,12 @@ function adaptCoverageFromStats(stats) {
   }
 }
 
-/** The most recent `count` months of a { 'YYYY-MM': n } series, oldest first. */
-function recentMonths(series, count = 12) {
-  const months = Object.keys(series ?? {}).sort()
-  if (!months.length) return {}
-  // Walk back `count` calendar months from the latest, filling gaps with zero:
-  // the series omits months with no activity, and the strip needs every slot.
-  const [y, m] = months[months.length - 1].split('-').map(Number)
-  const out = {}
-  for (let i = count - 1; i >= 0; i--) {
-    const d = new Date(Date.UTC(y, m - 1 - i, 1))
-    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
-    out[key] = series[key] ?? 0
-  }
-  return out
+/**
+ * A { 'YYYY-MM': n } series over the given months, in the order given.
+ * The series omits months with no activity, so those are filled with zero.
+ */
+function seriesOverMonths(series, months) {
+  return Object.fromEntries((months ?? []).map(month => [month, series?.[month] ?? 0]))
 }
 
 /**
@@ -389,6 +381,9 @@ function adaptTests(stats) {
 
 /** The parts of `stats` we actually use, renamed and typed consistently. */
 function adaptStats(stats) {
+  // The twelve months before the current one, which is the window frequency
+  // and time lag are assessed over.
+  const assessedMonths = stats.frequency_old?.previous_months
   return {
     activityCount:             stats.activities ?? null,
     // Identifiers used by more than one activity, counted across ALL of this
@@ -457,9 +452,9 @@ function adaptStats(stats) {
     frequency: {
       label: stats.frequency_old?.frequency ?? null,
       value: FREQUENCY_TO_VALUE[String(stats.frequency_old?.frequency ?? '').toLowerCase()] ?? null,
-      updatesByMonth: recentMonths(stats.frequency_old?.updates_per_month),
+      updatesByMonth: seriesOverMonths(stats.frequency_old?.updates_per_month, assessedMonths),
     },
-    transactionsByMonth: recentMonths(stats.transaction_months_with_year),
+    transactionsByMonth: seriesOverMonths(stats.transaction_months_with_year, assessedMonths),
   }
 }
 
