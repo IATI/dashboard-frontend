@@ -445,6 +445,13 @@ function adaptStats(stats) {
         .filter(([, levels]) => levels.length),
     ),
     activitiesByHierarchy: stats.hierarchies ?? null,
+    // Each hierarchy level that has activities, with how many, in level order.
+    // From by_hierarchy, which is what the checks are counted against: it puts
+    // an activity that declares no hierarchy at level 1.
+    activitiesByLevel: Object.entries(stats.by_hierarchy ?? {})
+      .map(([level, levelStats]) => ({ level, activities: levelStats?.activities ?? 0 }))
+      .filter(({ activities }) => activities > 0)
+      .sort((a, b) => a.level.localeCompare(b.level)),
     versions: Object.keys(stats.versions ?? {}).sort(),
     earliestDate: stats.date_extremes?.min?.overall ?? null,
     latestDate:   stats.date_extremes?.max?.overall ?? null,

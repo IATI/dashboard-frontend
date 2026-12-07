@@ -179,6 +179,25 @@ const hierarchyNote = computed(() => {
   return t(key, { email: SUPPORT_EMAIL })
 })
 
+// Whether the table of hierarchy exclusions is open.
+const hierarchyDetails = ref(false)
+
+/**
+ * One row per indicator that is not assessed at every hierarchy level, in
+ * indicator order, saying for each level whether it is assessed there.
+ */
+const hierarchyExclusionRows = computed(() => {
+  const levels = stats.value?.activitiesByLevel ?? []
+  return Object.entries(stats.value?.hierarchyExclusions ?? {})
+    .map(([groupId, excluded]) => ({
+      groupId,
+      number: indicatorNumber(groupId),
+      name: indicatorName(groupId) ?? groupId,
+      assessed: levels.map(({ level }) => !excluded.includes(level)),
+    }))
+    .sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }))
+})
+
 const INDICATOR_FIELDS = computed(() => [
   // Not empty: an unnamed column header reads as blank when navigating a table
   { key: 'expand',    label: t('orgColExpand'),    thStyle: { width: '34px' } },
@@ -1332,7 +1351,57 @@ const dimensions = computed(() =>
             {{ t('orgCompSourceCurrentLink') }}
           </NuxtLink>
         </p>
-        <p v-if="hierarchyNote" class="comp-source">{{ hierarchyNote }}</p>
+        <p v-if="hierarchyNote" class="comp-source">
+          {{ hierarchyNote }}
+          <button
+            v-if="hierarchyExclusionRows.length" type="button" class="link-button"
+            @click="hierarchyDetails = true"
+          >
+            {{ t('orgHierarchyDetailsLink') }}
+          </button>
+        </p>
+
+        <!-- Which indicators are not assessed at which hierarchy level. The
+             wrapper class is on the modal for the same reason as the coverage
+             one above. -->
+        <BModal
+          v-model="hierarchyDetails"
+          :title="t('orgHierarchyDetailsTitle')"
+          modal-class="iati-design-system--enabled"
+        >
+          <template #footer>
+            <button type="button" class="iati-button" @click="hierarchyDetails = false">
+              {{ t('orgCovClose') }}
+            </button>
+          </template>
+          <div class="iati-table">
+            <table class="hierarchy-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('orgColIndicator') }}</th>
+                  <th v-for="{ level, activities } in stats.activitiesByLevel" :key="level" scope="col">
+                    {{ t('orgHierarchyLevel', { level }) }}
+                    <span class="hierarchy-table__count">
+                      {{ t('orgHierarchyActivities', { n: activities.toLocaleString() }, activities) }}
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in hierarchyExclusionRows" :key="row.groupId">
+                  <th scope="row">{{ row.number }} {{ row.name }}</th>
+                  <td
+                    v-for="(assessed, i) in row.assessed" :key="i"
+                    :class="{ 'hierarchy-table__excluded': !assessed }"
+                  >
+                    {{ t(assessed ? 'orgHierarchyAssessed' : 'orgHierarchyNotAssessed') }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="coverage-note">{{ t('orgHierarchyOthers', { email: SUPPORT_EMAIL }) }}</p>
+        </BModal>
       </Card>
 
       </div>

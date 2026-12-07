@@ -253,6 +253,15 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   &__fill { display: block; height: 100%; background: var(--green-50) }
 }
 
+// ─── Hierarchy exclusions, in a modal ───────────────────────────────────────
+.hierarchy-table {
+  width: 100%; font-size: .85rem;
+  th, td { padding: 6px 10px; text-align: left; vertical-align: top }
+  tbody th { font-weight: 400 }
+  &__count { display: block; font-weight: 400; font-size: .76rem; color: var(--grey-60) }
+  &__excluded { font-weight: 700 }
+}
+
 // Modal chrome. Bootstrap's button CSS is not imported (we use the design
 // system's .iati-button), so only the close control needs sizing here — its
 // default is 1em, which the browser's button font-size renders far too small.
