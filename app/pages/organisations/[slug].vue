@@ -2,7 +2,7 @@
 import methodology from '~~/sample-data/methodology.json'
 
 definePageMeta({ active: 'org' })
-const { t, locale } = useI18n({ useScope: 'global' })
+const { t, te, locale } = useI18n({ useScope: 'global' })
 const route = useRoute()
 const slug = route.params.slug
 
@@ -145,16 +145,7 @@ const comprehensivenessSource = computed(() => {
 // What each indicator measures, from i18n/locales/indicators.<lang>.json —
 // the same text the table on /about shows. Keyed on the stable group id rather
 // than the displayed name.
-const { indicatorHelp, indicatorName } = useIndicatorHelp()
-
-/**
- * The hierarchy level an indicator is not assessed at for this publisher, or
- * null. Agreed per publisher, so the figures below it are not measured against
- * the activities at that level — said in the expanded row, where the figures
- * it qualifies are.
- */
-const hierarchyExclusion = groupId =>
-  (groupId ? stats.value?.hierarchyExclusions?.[groupId] ?? null : null)
+const { indicatorHelp, indicatorName, testName } = useIndicatorHelp()
 
 /**
  * Whether this publisher's indicators are narrowed by hierarchy, for the note
@@ -170,11 +161,39 @@ const hierarchyNote = computed(() => {
   const levels = st?.hierarchyLevels?.length ?? 0
   if (levels < 2) return null
 
-  const restricted = Object.keys(st.hierarchyExclusions ?? {}).length > 0
+  const restricted = Object.keys({ ...st.hierarchyExclusions, ...st.hierarchyExclusionsByTest }).length > 0
   const key = restricted ? 'orgCompHierarchyRestricted'
     : levels === 2 ? 'orgCompHierarchyAllTwo'
     : 'orgCompHierarchyAllMany'
   return t(key, { email: SUPPORT_EMAIL })
+})
+
+// Whether the table of hierarchy exclusions is open.
+const hierarchyDetails = ref(false)
+
+/**
+ * One row per indicator that is not assessed at every hierarchy level, in
+ * indicator order, saying for each level whether it is assessed there. An
+ * indicator whose checks are assessed at different levels has a row per check.
+ */
+const hierarchyExclusionRows = computed(() => {
+  const levels = stats.value?.activitiesByLevel ?? []
+  const byTest = stats.value?.hierarchyExclusionsByTest ?? {}
+  const row = (groupId, excluded, test) => ({
+    key: test ? `${groupId}::${test}` : groupId,
+    number: indicatorNumber(groupId),
+    name: (indicatorName(groupId) ?? groupId) + (test ? `: ${testName(test) ?? test}` : ''),
+    assessed: levels.map(({ level }) => !excluded.includes(level)),
+  })
+  const wholeIndicators = Object.entries(stats.value?.hierarchyExclusions ?? {})
+    .filter(([groupId]) => !(groupId in byTest))
+    .map(([groupId, excluded]) => row(groupId, excluded))
+  const singleChecks = Object.entries(byTest).flatMap(([groupId, tests]) =>
+    Object.entries(tests)
+      .filter(([, excluded]) => excluded.length)
+      .map(([test, excluded]) => row(groupId, excluded, test)))
+  return [...wholeIndicators, ...singleChecks]
+    .sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }))
 })
 
 const INDICATOR_FIELDS = computed(() => [
@@ -415,8 +434,25 @@ const coverageGenerated = computed(() => {
 // checks are counted against organisation records, every other component
 // against activities — confirmed by their denominators (USAID: 2 organisations
 // against 56,577 activities).
+// One hierarchy level's result for a check, for the line under its name.
+const levelLabel = ({ level, assessed, numerator, denominator }) => (assessed
+  ? t('orgTestLevelCount', { level, n: numerator.toLocaleString(), total: denominator.toLocaleString() })
+  : t('orgTestLevelNotAssessed', { level }))
+
 const notApplicableLabel = component =>
   t(component === 'organisation_fields' ? 'orgTestNoOrganisations' : 'orgTestNoActivities')
+
+// The day the data behind the adjusted figures was downloaded.
+const adjustedDownloadedLabel = computed(() => {
+  const iso = stats.value?.adjustedDataDownloaded
+  if (!iso) return null
+  return new Date(iso)
+    .toLocaleDateString(locale.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+})
+
+/** Why a check has no result, where the data gives a reason we have wording for. */
+const notAssessedReason = test =>
+  test.reason && te(`orgNotAssessed.${test.reason}`) ? t(`orgNotAssessed.${test.reason}`) : null
 
 function testVariant(pct) {
   if (pct >= 80) return 'success'
@@ -430,42 +466,59 @@ const publisherID       = computed(() => identity.value?.iatiIdentifier ?? '')
 // Teal is the base. The three bands above it tint the hero card progressively
 // greener — see iati-quality.scss for why the common band stays neutral.
 // What is holding the overall band where it is, and what the next rung up would
-// be. The overall band is the weakest dimension's, so the dimensions sitting at
-// that band are the ones in the way — usually one, sometimes several.
+// be. The overall band needs three of the four dimensions to reach it, and all
+// four for the top band, so the dimensions still below the next rung are the
+// candidates — and often not all of them have to move.
 const BAND_LADDER_UP = ['needs_improvement', 'good', 'very_good', 'excellent']
-
-const limitingDimensions = computed(() => {
-  const band = overall.value?.category
-  if (!band) return []
-  return dimensions.value.filter(d => d.category === band).map(d => d.label)
-})
+const DIMENSIONS_ASSESSED = 4
 
 const nextBandUp = computed(() => {
   const i = BAND_LADDER_UP.indexOf(overall.value?.category)
   return i >= 0 && i < BAND_LADDER_UP.length - 1 ? BAND_LADDER_UP[i + 1] : null
 })
 
-// "Availability", or "Availability and Timeliness" — and the locale's own
-// conjunction, rather than a hard-coded "and".
-const limitingList = computed(() => {
-  const names = limitingDimensions.value
-  if (names.length < 2) return names[0] ?? ''
-  const fmt = new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' })
-  return fmt.format(names)
+// The dimensions below the next band, and how many of them have to reach it.
+// A dimension that is not measured (coverage, with no reference figure) counts
+// as not having reached the band, but is not something to "focus on", so it is
+// left out of the names while still counting against the total.
+const focus = computed(() => {
+  const target = BAND_LADDER_UP.indexOf(nextBandUp.value)
+  if (target < 0) return null
+  const rank = d => BAND_LADDER_UP.indexOf(d.category)
+  const reached = dimensions.value.filter(d => rank(d) >= target).length
+  const below = dimensions.value.filter(d => rank(d) < target)
+  const required = nextBandUp.value === 'excellent' ? DIMENSIONS_ASSESSED : DIMENSIONS_ASSESSED - 1
+  return { names: below.map(d => d.label), needed: required - reached }
 })
+
+// "Availability", or "Availability and Timeliness" — and the locale's own
+// conjunction, rather than a hard-coded "and". A disjunction where only some of
+// them have to move: "Availability or Timeliness".
+function listOf(names, type) {
+  if (names.length < 2) return names[0] ?? ''
+  return new Intl.ListFormat(locale.value, { style: 'long', type }).format(names)
+}
 
 const methodologyFocus = computed(() => {
   if (!overall.value?.category || loading.value) return null
   const name = orgName.value
   if (!nextBandUp.value) return t('methodologyTop', { name })
-  if (!limitingDimensions.value.length) return null
-  const key = limitingDimensions.value.length === 1 ? 'methodologyFocusOne' : 'methodologyFocusMany'
-  return t(key, {
+  const { names, needed } = focus.value ?? { names: [], needed: 0 }
+  // Nothing to say where the figures do not add up to a clear instruction: the
+  // API has not caught up with the rule, or the gap cannot be closed by the
+  // measured dimensions alone.
+  if (needed < 1 || needed > names.length) return null
+  const params = {
     name,
     from: t(labelKey('category', overall.value.category)),
     to:   t(labelKey('category', nextBandUp.value)),
-    dimensions: limitingList.value,
-  })
+  }
+  if (needed === names.length) {
+    const key = names.length === 1 ? 'methodologyFocusOne' : 'methodologyFocusMany'
+    return t(key, { ...params, dimensions: listOf(names, 'conjunction') })
+  }
+  const key = needed === 1 ? 'methodologyFocusAnyOne' : 'methodologyFocusAnySome'
+  return t(key, { ...params, n: needed, dimensions: listOf(names, 'disjunction') })
 })
 
 const heroBandClass = computed(() =>
@@ -499,6 +552,7 @@ function displayValue(id, value) {
   if (typeof value === 'boolean') return value ? '✓' : '✗'
   if (typeof value === 'string')  return t(labelKey('value', value))
   if (COMPONENT_UNIT[id])         return t(COMPONENT_UNIT[id], value)
+  if (methodology.components[id]?.unit === 'max_share') return t('valueShareOfFiles', { value })
   return methodology.components[id]?.unit === 'percent' ? `${value}%` : String(value)
 }
 
@@ -515,6 +569,9 @@ function starTooltips(id) {
     if (meta.unit === 'percent') return t('starRequiresPercent', { value: threshold })
     if (meta.unit === 'count')   return t('starRequiresCount',   { value: threshold })
     if (meta.unit === 'boolean') return t('starRequiresPass')
+    if (meta.unit === 'max_share') {
+      return threshold === 0 ? t('starRequiresNoFiles') : t('starRequiresMaxShare', { value: threshold })
+    }
     return t('starRequiresValue', { value: t(labelKey('value', threshold)) })
   })
 }
@@ -714,8 +771,8 @@ const dimensions = computed(() =>
         </div>
 
         <!-- Above the panels rather than at the foot of the page: a publisher
-             arriving from the invitation email should meet the invitation to
-             respond before the detail, not after it. The two clauses either
+             arriving from the invitation email should meet the request to
+             review their data before the detail, not after it. The two clauses either
              side of the links are separate strings because a link cannot sit
              inside an i18n message; orgFeedbackAnd carries its own spacing. -->
         <BAlert :model-value="true" variant="info" class="org-feedback mt">
@@ -724,13 +781,6 @@ const dimensions = computed(() =>
             {{ t('orgFeedbackBody') }}
             <a :href="FEEDBACK_URL">{{ t('orgFeedbackGithub') }}</a>{{ t('orgFeedbackAnd')
             }}<NuxtLink to="/about">{{ t('orgFeedbackMethodology') }}</NuxtLink>.
-            <!-- One message with a slot, so the link can sit anywhere in the
-                 sentence a translation needs it. -->
-            <i18n-t keypath="orgFeedbackConnect" tag="span" scope="global">
-              <template #connect>
-                <a :href="CONNECT_URL" target="_blank" rel="noopener">{{ t('orgFeedbackConnectLink') }}</a>
-              </template>
-            </i18n-t>
             {{ t('orgFeedbackEmail') }}
             <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>.
           </p>
@@ -899,6 +949,7 @@ const dimensions = computed(() =>
           </div>
         </div>
 
+        <p v-if="stats?.adjustedFilesWithErrors" class="comp-source">{{ t('availAdjusted') }}</p>
         <p class="coverage-note mt-sm">
           <a :href="validatorUrl" target="_blank" rel="noopener">{{ t('availValidatorLink') }}</a>
         </p>
@@ -1045,25 +1096,15 @@ const dimensions = computed(() =>
             </div>
             <div class="quarter-grid">
               <div v-for="(n, year) in coverage.quartersByYear" :key="year" class="quarter-grid__year">
-                <!-- Named, unlike the month strips above: the year's label is
-                     beside it but the count of quarters is in the cells alone. -->
+                <!-- A count, not a calendar: the API says how many quarters of
+                     the year have spending, not which ones. -->
                 <span
-                  class="quarter-grid__cells"
+                  class="quarter-grid__meter"
                   role="img" :aria-label="t('ariaQuartersYear', { year, n })"
                 >
-                  <BTooltip
-                    v-for="q in 4" :key="q"
-                    :title="q <= n
-                      ? t('covQuarterReported', { quarter: `Q${q}`, year })
-                      : t('covQuarterNone', { quarter: `Q${q}`, year })"
-                    placement="top" noninteractive
-                  >
-                    <template #target>
-                      <span class="quarter-grid__cell" :class="{ 'is-active': q <= n }" />
-                    </template>
-                  </BTooltip>
+                  <span class="quarter-grid__fill" :style="{ width: `${(n / 4) * 100}%` }" />
                 </span>
-                <span class="quarter-grid__label">{{ year }}</span>
+                <span class="quarter-grid__label">{{ year }} · {{ t('orgTestCount', { n, total: 4 }) }}</span>
               </div>
             </div>
             <p class="measure__note">
@@ -1215,7 +1256,10 @@ const dimensions = computed(() =>
                   <!-- The curated name where there is one; the API's humanised
                        group id is the fallback for an indicator added upstream
                        before it has been named here. -->
-                  <span class="org">{{ indicatorName(item.groupId) ?? item.indicator }}</span>
+                  <span class="org">
+                    <span class="indicator-cell__number">{{ indicatorNumber(item.groupId) }}</span>
+                    {{ indicatorName(item.groupId) ?? item.indicator }}
+                  </span>
                   <!-- Right-aligned so the names stay scannable down the column -->
                   <BTooltip
                     v-if="indicatorHelp(item.groupId)"
@@ -1245,15 +1289,17 @@ const dimensions = computed(() =>
                 </div>
               </template>
               <template #row-expansion="{ item }">
-                <!-- Why this indicator's figures cover fewer activities than
-                     the publisher has: it is not assessed at one hierarchy
-                     level, by agreement. -->
-                <p v-if="hierarchyExclusion(item.groupId)" class="test-list__exclusion">
-                  {{ t('orgTestHierarchyExcluded', { level: hierarchyExclusion(item.groupId) }) }}
-                </p>
                 <ul class="test-list">
                   <li v-for="test in item.tests" :key="test.id" class="test-list__item">
-                    <span class="test-list__name">{{ test.name }}</span>
+                    <span class="test-list__name">
+                      {{ testName(test.name) ?? test.name }}
+                      <!-- The same check at each hierarchy level, for a
+                           publisher with more than one. -->
+                      <span
+                        v-for="byLevel in test.byLevel" :key="byLevel.level"
+                        class="test-list__level"
+                      >{{ levelLabel(byLevel) }}</span>
+                    </span>
                     <!-- Each check has its own denominator: `None` excludes the
                          activities it does not apply to, so this is not the
                          publisher's activity count and varies check to check. -->
@@ -1275,12 +1321,12 @@ const dimensions = computed(() =>
                       <!-- Nothing this check applies to: "0 of 0" and a bare "%"
                            read as a failure rather than as not assessed. -->
                       <div v-if="!test.denominator" class="check-score">
-                        <span class="check-score__na">{{ notApplicableLabel(test.component) }}</span>
+                        <span class="check-score__na">{{ notAssessedReason(test) ?? notApplicableLabel(test.component) }}</span>
                       </div>
                       <div v-else class="check-score">
                         <BProgress
                           class="check-score__bar" :max="100" height=".7rem"
-                          :aria-label="t('ariaIndicatorBar', { name: test.name, pct: test.value })"
+                          :aria-label="t('ariaIndicatorBar', { name: testName(test.name) ?? test.name, pct: test.value })"
                         >
                           <BProgressBar :value="test.value" :variant="testVariant(test.value)" />
                         </BProgress>
@@ -1300,11 +1346,71 @@ const dimensions = computed(() =>
           {{ comprehensivenessSource }}
           <!-- Only when the sentence names a current-activity count, since
                that is the phrase the link explains. -->
+          <template v-if="stats?.currentActivities != null && !stats.adjustedFigures">
+            {{ t('orgCompSourceAllActivities') }}
+          </template>
           <NuxtLink v-if="stats?.currentActivities != null" to="/about#current-activities">
             {{ t('orgCompSourceCurrentLink') }}
           </NuxtLink>
         </p>
-        <p v-if="hierarchyNote" class="comp-source">{{ hierarchyNote }}</p>
+        <p v-if="stats?.adjustedFigures" class="comp-source">
+          {{ t('orgCompAdjusted') }}
+          <template v-if="adjustedDownloadedLabel">
+            {{ t('orgCompAdjustedDownloaded', { date: adjustedDownloadedLabel }) }}
+          </template>
+        </p>
+        <p v-if="hierarchyNote" class="comp-source">
+          {{ hierarchyNote }}
+          <button
+            v-if="hierarchyExclusionRows.length" type="button" class="link-button"
+            @click="hierarchyDetails = true"
+          >
+            {{ t('orgHierarchyDetailsLink') }}
+          </button>
+        </p>
+
+        <!-- Which indicators are not assessed at which hierarchy level. The
+             wrapper class is on the modal for the same reason as the coverage
+             one above. -->
+        <BModal
+          v-model="hierarchyDetails"
+          :title="t('orgHierarchyDetailsTitle')"
+          size="lg"
+          modal-class="iati-design-system--enabled"
+        >
+          <template #footer>
+            <button type="button" class="iati-button" @click="hierarchyDetails = false">
+              {{ t('orgCovClose') }}
+            </button>
+          </template>
+          <div class="iati-table">
+            <table class="hierarchy-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('orgColIndicator') }}</th>
+                  <th v-for="{ level, activities } in stats.activitiesByLevel" :key="level" scope="col">
+                    {{ t('orgHierarchyLevel', { level }) }}
+                    <span class="hierarchy-table__count">
+                      {{ t('orgHierarchyActivities', { n: activities.toLocaleString() }, activities) }}
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in hierarchyExclusionRows" :key="row.key">
+                  <th scope="row">{{ row.number }} {{ row.name }}</th>
+                  <td
+                    v-for="(assessed, i) in row.assessed" :key="i"
+                    :class="{ 'hierarchy-table__excluded': !assessed }"
+                  >
+                    {{ t(assessed ? 'orgHierarchyAssessed' : 'orgHierarchyNotAssessed') }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="coverage-note">{{ t('orgHierarchyOthers', { email: SUPPORT_EMAIL }) }}</p>
+        </BModal>
       </Card>
 
       </div>

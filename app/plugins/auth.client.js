@@ -6,6 +6,9 @@
  * so there is no server session to read.
  */
 export default defineNuxtPlugin(nuxtApp => {
+  // Nobody signs in on an open deployment, so the identity provider is never
+  // contacted.
+  if (useOpenAccess()) return
   const { restore } = useAuth()
   // Deliberately not awaited — a slow or failing identity provider must not
   // hold up the first render. The header shows its signed-out state until

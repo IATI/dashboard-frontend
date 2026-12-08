@@ -22,16 +22,14 @@ const { full: fullSite } = usePreviewScope()
 const { seesAll } = useAccess()
 const { indicatorHelp, indicatorNote, componentHelp, indicatorName } = useIndicatorHelp()
 
-useHead({ title: () => `${t('aboutTitle')} — ${t('brandDashboard')}` })
-
 const BANDS = ['good', 'very_good', 'excellent']
 
 // Mirrors the organisation page's panel order, so the dimensions read the same
 // way in both places.
 const DIMENSIONS = [
-  { id: 'availability',      why: 'aboutDimAvailabilityWhy',
+  { id: 'availability',      why: 'aboutDimAvailabilityWhy', note: 'aboutDimAvailabilityRule',
     components: ['downloadable', 'no_critical_errors', 'no_errors'] },
-  { id: 'timeliness',        why: 'aboutDimTimelinessWhy',
+  { id: 'timeliness',        why: 'aboutDimTimelinessWhy', note: 'aboutDimTimelinessRule',
     components: ['frequency', 'timeliness'] },
   { id: 'coverage',          why: 'aboutDimCoverageWhy',
     components: ['coverage', 'disaggregation'] },
@@ -43,9 +41,9 @@ const DIMENSIONS = [
  * How one component's requirement for one band reads.
  *
  * Empty string, not a dash, where a band asks nothing of a component: the
- * cell is genuinely blank, and the intro says so. Advanced fields is the only
- * one today — it has no "good" threshold, because the first star does not
- * require it.
+ * cell is genuinely blank, and the intro says so. Organisation fields and
+ * advanced fields have no "good" threshold, because the first star does not
+ * require them.
  */
 function threshold(componentId, band) {
   const meta = methodology.components[componentId]
@@ -54,6 +52,10 @@ function threshold(componentId, band) {
   if (meta.unit === 'percent') return `${value}%`
   if (meta.unit === 'count')   return t('aboutThresholdQuarters', { n: value })
   if (meta.unit === 'boolean') return t('aboutThresholdAll')
+  // A ceiling rather than a floor: the share of files that may have an error.
+  if (meta.unit === 'max_share') {
+    return value === 0 ? t('aboutThresholdNoFiles') : t('aboutThresholdMaxShare', { value })
+  }
   return t(labelKey('value', value))
 }
 
@@ -137,21 +139,18 @@ const VALIDATOR_URL = 'https://validator.iatistandard.org/'
     <main class="main">
       <p class="about-lead">{{ t('aboutLead') }}</p>
 
-      <!-- First, before any of the detail: these numbers are not final. -->
+      <!-- First, before any of the detail: what organisations are asked to do. -->
       <BAlert :model-value="true" variant="warning" class="about-draft">
         <h2 class="about-draft__title">{{ t('aboutDraftTitle') }}</h2>
         <p>{{ t('aboutDraftBody') }}</p>
-        <!-- GitHub first: the consultation happens there, one issue per
-             indicator and per component. The support address is the fallback
-             for anyone who cannot use it, rather than the first thing offered.
-             Both links sit inside the sentence as slots rather than trailing
-             it, so a translation can place them where its grammar needs. -->
+        <!-- GitHub first: issues are raised there, one per indicator and per
+             component. The support address is the fallback for anyone who
+             cannot use it, rather than the first thing offered. The link sits
+             inside the sentence as a slot rather than trailing it, so a
+             translation can place it where its grammar needs. -->
         <i18n-t keypath="aboutDraftFeedback" tag="p" scope="global">
           <template #github>
             <a :href="FEEDBACK_URL">{{ t('aboutDraftGithubLink') }}</a>
-          </template>
-          <template #connect>
-            <a :href="CONNECT_URL" target="_blank" rel="noopener">{{ t('aboutDraftConnectLink') }}</a>
           </template>
         </i18n-t>
         <p class="mb-0">
@@ -205,6 +204,8 @@ const VALIDATOR_URL = 'https://validator.iatistandard.org/'
           <section v-for="dim in dimensions" :key="dim.id" class="about-dimension">
             <h3 class="about-dimension__title">{{ dim.label }}</h3>
             <p class="about-dimension__why">{{ t(dim.why) }}</p>
+            <!-- How the components combine, where it is more than "all of them" -->
+            <p v-if="dim.note" class="about-dimension__why">{{ t(dim.note) }}</p>
             <div class="iati-table">
               <table class="about-table">
               <caption class="visually-hidden">{{ dim.label }}</caption>

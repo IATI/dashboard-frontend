@@ -21,11 +21,21 @@ export default defineNuxtConfig({
       // The exploring-data CSVs will not load until that changes or a proxy is
       // put here.
       generatedBase: 'https://dev2-dashboard.iatistandard.org',
+      // Where to read <publisher>.json files of adjusted figures, which
+      // replace the API's country strategy, country budget, organisation
+      // identifier and traceability tests and its ratings. Empty means the
+      // API's own figures are used; NUXT_PUBLIC_ADJUSTED_BASE sets it.
+      adjustedBase: '',
       // The preview notice across the top of every page, which says the
       // dashboard is not public yet and where to send feedback. On until the
       // consultation closes; NUXT_PUBLIC_SHOW_DEV_BANNER=false turns it off
       // without a code change.
       showDevBanner: true,
+      // Opens every organisation's page without signing in, and hides the
+      // sign-in button. For a deployment on a hostname that is not registered
+      // with IATI Account, where sign-in cannot work. Off by default;
+      // NUXT_PUBLIC_OPEN_ACCESS=true turns it on.
+      openAccess: false,
       // Accounts that see every organisation rather than only their own.
       // Comma-separated, and overridable with NUXT_PUBLIC_ALL_ORGS_EMAILS, so
       // an account can be added for a deployment without a code change. Ships
@@ -66,7 +76,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-08-01',
   app: {
     head: {
-      title: 'IATI Publishing Quality',
+      title: 'IATI Data Quality Dashboard',
       meta: [
         // Remove when the dashboard goes public. On a GitHub Pages project
         // site this tag, not robots.txt, is what works: crawlers read

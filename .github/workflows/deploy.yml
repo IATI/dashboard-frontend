@@ -48,6 +48,10 @@ jobs:
           # line and the default takes over.
           NUXT_PUBLIC_RYD_BASE: https://dev.api.registeryourdata.iatistandard.org
           #
+          # Adjusted figures laid over the API's; see "Adjusted figures" in the
+          # README.
+          NUXT_PUBLIC_ADJUSTED_BASE: https://emergentally.github.io/iati-dashboard-adjustments
+          #
           # Uncomment to put the "Development version" notice back across the
           # top of every page.
           # NUXT_PUBLIC_SHOW_DEV_BANNER: 'true'

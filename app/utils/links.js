@@ -9,6 +9,3 @@
 
 /** One issue per indicator and per component. */
 export const FEEDBACK_URL = 'https://github.com/IATI/dashboard-feedback/issues'
-
-/** The consultation thread on IATI Connect: indicators and rating thresholds. */
-export const CONNECT_URL = 'https://connect.iatistandard.org/post/reimagining-iati-data-quality-phase-3-consultation-%E2%80%93-indicators-and-rating-thresholds-13901602?pid=1345126177'

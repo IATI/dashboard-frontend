@@ -19,6 +19,7 @@ const { user, ready, isSignedIn, signIn, signOut } = useAuth()
 // Requiring both means ?full can never surface a link the gate would refuse.
 const { full: fullSite } = usePreviewScope()
 const { seesAll } = useAccess()
+const openAccess = useOpenAccess()
 
 const ALL_NAV = [
   { key: 'overall',   to: '/',              labelKey: 'navOverview' },
@@ -73,7 +74,7 @@ const menuOpen = ref(false)
               <option value="fr">Français</option>
             </select>
           </div>
-          <ClientOnly>
+          <ClientOnly v-if="!openAccess">
             <button
               v-if="isSignedIn" type="button" class="iati-button iati-button--light"
               :title="user?.email || undefined" @click="signOut()"

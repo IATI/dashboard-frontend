@@ -246,13 +246,20 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   display: flex; flex-wrap: wrap; gap: 10px 14px;
   &__year { display: flex; flex-direction: column; gap: 4px }
   &__label { font-size: .75rem; color: var(--grey-60); font-variant-numeric: tabular-nums }
-  // BTooltip wraps each cell, so it becomes the flex child
-  &__cells { display: flex; gap: 2px }
-  &__cell {
+  &__meter {
     display: block;
-    width: 9px; height: 14px; background: var(--grey-10); border: 1px solid var(--grey-20);
-    &.is-active { background: var(--green-50); border-color: var(--green-50) }
+    width: 56px; height: 14px; background: var(--grey-10); border: 1px solid var(--grey-20);
   }
+  &__fill { display: block; height: 100%; background: var(--green-50) }
+}
+
+// ─── Hierarchy exclusions, in a modal ───────────────────────────────────────
+.hierarchy-table {
+  width: 100%; font-size: .85rem;
+  th, td { padding: 6px 10px; text-align: left; vertical-align: top }
+  tbody th { font-weight: 400 }
+  &__count { display: block; font-weight: 400; font-size: .76rem; color: var(--grey-60) }
+  &__excluded { font-weight: 700 }
 }
 
 // Modal chrome. Bootstrap's button CSS is not imported (we use the design
@@ -484,6 +491,12 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   justify-content: space-between;
   gap: 10px;
 
+  // The framework's reference number, in a fixed width so the names line up.
+  &__number {
+    display: inline-block; min-width: 2.4em;
+    color: var(--grey-60); font-variant-numeric: tabular-nums;
+  }
+
   &__help {
     flex: 0 0 auto;
     display: inline-flex;
@@ -530,6 +543,10 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
     & + & { border-top: 1px solid var(--grey-20) }
   }
   &__name  { flex: 1; min-width: 0 }
+  &__level {
+    display: block; font-size: .76rem; color: var(--grey-60);
+    font-variant-numeric: tabular-nums;
+  }
   &__score {
     width: 210px; flex-shrink: 0; display: flex; justify-content: flex-end;
     @media (max-width: 575.98px) { width: 120px }
@@ -1152,15 +1169,6 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   tr { break-inside: avoid; page-break-inside: avoid }
 }
 
-// The hierarchy-exclusion note at the top of an expanded indicator row.
-.test-list__exclusion {
-  margin: 0 0 8px;
-  font-size: .85rem;
-  line-height: 1.45;
-  color: var(--grey-70);
-  font-style: italic;
-}
-
 // The feedback invitation on an organisation's page. Same shape as the draft
 // notice on /about, shorter, and in the informational colour: it invites a
 // response rather than warning about one.
@@ -1351,3 +1359,7 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
 // of its own.
 .about-table { margin-top: 16px }
 .about-dimension .about-table { margin-top: 0 }
+
+// When the data behind the figures was downloaded, on its own line above the
+// footer links.
+.iati-footer__data-date { flex-basis: 100%; margin: 0 0 12px; font-size: .85rem }

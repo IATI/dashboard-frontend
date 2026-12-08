@@ -53,6 +53,18 @@ const COMPONENT_ID = {
 const AS_PERCENT = new Set(['coverage', 'basic', 'advanced', 'financials', 'organisation'])
 
 /**
+ * The share of files with an error, as a whole percentage.
+ *
+ * The API sends `no_error` as the share of files WITHOUT an error, from 0 to 1.
+ * Rounded up, so that a publisher with any file in error never shows 0%.
+ */
+function percentOfFilesWithError(shareWithoutError) {
+  // Trimmed before rounding up, because (1 - 0.7) * 100 is 30.000000000000004.
+  const percent = Number(((1 - shareWithoutError) * 100).toFixed(6))
+  return Math.ceil(percent)
+}
+
+/**
  * The scored assessment, from stats.assessment_new.
  *
  * The API bands every component and dimension, so the thresholds and the
@@ -82,6 +94,7 @@ function adaptAssessment(stats) {
       // earned.
       const exact = scale ? (scale[comp.value] ?? null)
         : AS_PERCENT.has(rawId) ? comp.value * 100
+        : rawId === 'no_error' && typeof comp.value === 'number' ? percentOfFilesWithError(comp.value)
         : comp.value
       components[id] = {
         value: AS_PERCENT.has(rawId) ? Math.round(exact) : exact,
@@ -157,20 +170,12 @@ function adaptCoverageFromStats(stats) {
   }
 }
 
-/** The most recent `count` months of a { 'YYYY-MM': n } series, oldest first. */
-function recentMonths(series, count = 12) {
-  const months = Object.keys(series ?? {}).sort()
-  if (!months.length) return {}
-  // Walk back `count` calendar months from the latest, filling gaps with zero:
-  // the series omits months with no activity, and the strip needs every slot.
-  const [y, m] = months[months.length - 1].split('-').map(Number)
-  const out = {}
-  for (let i = count - 1; i >= 0; i--) {
-    const d = new Date(Date.UTC(y, m - 1 - i, 1))
-    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
-    out[key] = series[key] ?? 0
-  }
-  return out
+/**
+ * A { 'YYYY-MM': n } series over the given months, in the order given.
+ * The series omits months with no activity, so those are filled with zero.
+ */
+function seriesOverMonths(series, months) {
+  return Object.fromEntries((months ?? []).map(month => [month, series?.[month] ?? 0]))
 }
 
 /**
@@ -297,17 +302,31 @@ function testGroupMeta(groupId) {
  *
  * 3.3 and 4.7 appear here as empty objects and are skipped;
  * comprehensiveness_new_non_gherkin holds their real figures.
+ *
+ * For a publisher with more than one hierarchy level, each activity check also
+ * carries `byLevel`: the same counts for each level, from stats.by_hierarchy. Those
+ * counts ignore the agreed exclusions, so an excluded level is marked
+ * `assessed: false` and its counts left out. A level is excluded for the whole
+ * indicator, or for single checks where stats.hierarchy_exclusions_by_test
+ * says so.
  */
 function gherkinRows(stats) {
   const rows = []
   const groups = stats.gherkin_tests_hierarchy_exclusions ?? stats.gherkin_tests ?? {}
   const nonGherkin = stats.comprehensiveness_new_non_gherkin ?? {}
+  const byHierarchy = stats.by_hierarchy ?? {}
+  const levels = Object.keys(byHierarchy).sort()
+  const exclusions = stats.hierarchy_exclusions ?? {}
+  const exclusionsByTest = stats.hierarchy_exclusions_by_test ?? {}
 
   for (const [groupId, tests] of Object.entries(groups)) {
     // Not a check — it reports how many activities count as current
     if (groupId === 'current_data') continue
     if (groupId in nonGherkin) continue
     const meta = testGroupMeta(groupId)
+    // Organisation fields are about the organisation file, which has no
+    // hierarchy.
+    const assessedByLevel = levels.length > 1 && meta.component !== 'organisation_fields'
 
     for (const [name, counts] of Object.entries(tests ?? {})) {
       const passed = counts?.True ?? 0
@@ -321,10 +340,38 @@ function gherkinRows(stats) {
         numerator: passed,
         denominator,
         value: denominator ? Math.round((100 * passed) / denominator) : null,
+        byLevel: assessedByLevel
+          ? levels.map(level => levelCounts(
+            level,
+            byHierarchy[level]?.gherkin_tests?.[groupId]?.[name],
+            excludedLevels(exclusionsByTest[groupId]?.[name] ?? exclusions[groupId]).includes(level),
+          ))
+          : [],
       })
     }
   }
   return rows
+}
+
+/**
+ * The hierarchy levels an indicator is not assessed at, from one value of
+ * stats.hierarchy_exclusions: "1", or "2;3" for more than one level.
+ */
+function excludedLevels(value) {
+  return String(value ?? '').split(';').map(level => level.trim()).filter(Boolean)
+}
+
+/** One check's pass count and number assessed at one hierarchy level. */
+function levelCounts(level, counts, excluded) {
+  const passed = counts?.True ?? 0
+  const denominator = passed + (counts?.False ?? 0)
+  const assessed = !excluded && denominator > 0
+  return {
+    level,
+    assessed,
+    numerator: assessed ? passed : null,
+    denominator: assessed ? denominator : null,
+  }
 }
 
 /**
@@ -346,6 +393,8 @@ function gherkinRows(stats) {
  * null upward. Those are given a zero denominator, the same as a Gherkin check
  * with nothing to assess, which keeps them out of the indicator's average
  * rather than counting as a failure.
+ *
+ * `reason` says why a check has no result, where stats.not_assessed gives one.
  */
 function nonGherkinRows(stats) {
   const rows = []
@@ -359,6 +408,7 @@ function nonGherkinRows(stats) {
         id: `${groupId}::${name}`,
         name,
         ratio: true,
+        reason: stats.not_assessed?.[groupId]?.[name] ?? null,
         notApplicable: 0,
         numerator: measured ? ratio : 0,
         denominator: measured ? 1 : 0,
@@ -389,6 +439,9 @@ function adaptTests(stats) {
 
 /** The parts of `stats` we actually use, renamed and typed consistently. */
 function adaptStats(stats) {
+  // The twelve months before the current one, which is the window frequency
+  // and time lag are assessed over.
+  const assessedMonths = stats.frequency_old?.previous_months
   return {
     activityCount:             stats.activities ?? null,
     // Identifiers used by more than one activity, counted across ALL of this
@@ -406,15 +459,29 @@ function adaptStats(stats) {
     // Shape of the dataset: how deep the activity hierarchy goes, which version(s)
     // are published, and the span of dates the data covers.
     hierarchyLevels: Object.keys(stats.hierarchies ?? {}).map(Number).filter(Boolean).sort(),
-    // Indicator id -> the hierarchy level it is not assessed at for this
-    // publisher, as agreed with them. Arrives with the level as a string.
-    // Empty for most publishers.
+    // Indicator id -> the hierarchy levels it is not assessed at for this
+    // publisher, as agreed with them. Empty for most publishers.
     hierarchyExclusions: Object.fromEntries(
       Object.entries(stats.hierarchy_exclusions ?? {})
-        .map(([indicator, level]) => [indicator, String(level)])
-        .filter(([, level]) => level),
+        .map(([indicator, value]) => [indicator, excludedLevels(value)])
+        .filter(([, levels]) => levels.length),
+    ),
+    // Indicator id -> check name -> the levels that check is not assessed at,
+    // for indicators whose checks are assessed at different levels.
+    hierarchyExclusionsByTest: Object.fromEntries(
+      Object.entries(stats.hierarchy_exclusions_by_test ?? {}).map(([indicator, tests]) => [
+        indicator,
+        Object.fromEntries(Object.entries(tests).map(([name, value]) => [name, excludedLevels(value)])),
+      ]),
     ),
     activitiesByHierarchy: stats.hierarchies ?? null,
+    // Each hierarchy level that has activities, with how many, in level order.
+    // From by_hierarchy, which is what the checks are counted against: it puts
+    // an activity that declares no hierarchy at level 1.
+    activitiesByLevel: Object.entries(stats.by_hierarchy ?? {})
+      .map(([level, levelStats]) => ({ level, activities: levelStats?.activities ?? 0 }))
+      .filter(({ activities }) => activities > 0)
+      .sort((a, b) => a.level.localeCompare(b.level)),
     versions: Object.keys(stats.versions ?? {}).sort(),
     earliestDate: stats.date_extremes?.min?.overall ?? null,
     latestDate:   stats.date_extremes?.max?.overall ?? null,
@@ -444,6 +511,11 @@ function adaptStats(stats) {
     },
 
     tests: adaptTests(stats),
+    // Whether withAdjustedFigures() replaced some of the API's tests and ratings.
+    adjustedFigures: stats.adjusted_figures === true,
+    // Whether the count of files with errors is one of the replaced figures.
+    adjustedFilesWithErrors: stats.adjusted_files_with_errors === true,
+    adjustedDataDownloaded: stats.adjusted_data_downloaded ?? null,
     currentActivities: adaptCurrentActivities(stats),
 
     assessment: adaptAssessment(stats),
@@ -457,9 +529,51 @@ function adaptStats(stats) {
     frequency: {
       label: stats.frequency_old?.frequency ?? null,
       value: FREQUENCY_TO_VALUE[String(stats.frequency_old?.frequency ?? '').toLowerCase()] ?? null,
-      updatesByMonth: recentMonths(stats.frequency_old?.updates_per_month),
+      updatesByMonth: seriesOverMonths(stats.frequency_old?.updates_per_month, assessedMonths),
     },
-    transactionsByMonth: recentMonths(stats.transaction_months_with_year),
+    transactionsByMonth: seriesOverMonths(stats.transaction_months_with_year, assessedMonths),
+  }
+}
+
+/**
+ * A raw reporting-org payload with adjusted figures laid over its stats.
+ *
+ * `adjusted` holds replacements for the tests in
+ * comprehensiveness_new_non_gherkin, the ratings in assessment_new that
+ * follow from them, and `not_assessed`: why each test with no result has
+ * none, as { "<group id>": { "<Test name>": "<reason>" } }. Its
+ * `data_downloaded` is when the data behind those figures was downloaded.
+ * It may also hold `validation_summary_precalc`, with replacement counts of
+ * files and of files with errors; and, for indicators whose checks are assessed
+ * at different hierarchy levels, their results in
+ * `gherkin_tests_hierarchy_exclusions` and the levels each check is left out at
+ * in `hierarchy_exclusions_by_test`.
+ */
+export function withAdjustedFigures(raw, adjusted) {
+  if (!raw?.stats || !adjusted) return raw
+  return {
+    ...raw,
+    stats: {
+      ...raw.stats,
+      comprehensiveness_new_non_gherkin: {
+        ...raw.stats.comprehensiveness_new_non_gherkin,
+        ...adjusted.comprehensiveness_new_non_gherkin,
+      },
+      assessment_new: adjusted.assessment_new ?? raw.stats.assessment_new,
+      validation_summary_precalc: {
+        ...raw.stats.validation_summary_precalc,
+        ...adjusted.validation_summary_precalc,
+      },
+      gherkin_tests_hierarchy_exclusions: {
+        ...raw.stats.gherkin_tests_hierarchy_exclusions,
+        ...adjusted.gherkin_tests_hierarchy_exclusions,
+      },
+      hierarchy_exclusions_by_test: adjusted.hierarchy_exclusions_by_test ?? {},
+      adjusted_files_with_errors: adjusted.validation_summary_precalc != null,
+      not_assessed: adjusted.not_assessed ?? {},
+      adjusted_figures: true,
+      adjusted_data_downloaded: adjusted.data_downloaded ?? null,
+    },
   }
 }
 

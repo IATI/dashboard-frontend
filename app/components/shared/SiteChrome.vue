@@ -28,20 +28,16 @@ const { t } = useI18n({ useScope: 'global' })
       style="margin: 0; border-radius: 0; border-left: none; border-right: none; border-top: none"
     >
       <!-- One message with slots rather than a row of fragments, so the
-           sentence stays translatable: a translator can move the links and the
-           date within it, which concatenated pieces would not allow. -->
+           sentence stays translatable: a translator can move the links
+           within it, which concatenated pieces would not allow. -->
       <i18n-t keypath="bannerBody" tag="span" scope="global">
         <template #title><strong>{{ t('bannerTitle') }}</strong></template>
         <template #methodology>
           <NuxtLink to="/about">{{ t('bannerMethodology') }}</NuxtLink>
         </template>
-        <template #connect>
-          <a :href="CONNECT_URL" target="_blank" rel="noopener">{{ t('bannerConnect') }}</a>
-        </template>
         <template #github>
           <a :href="FEEDBACK_URL" target="_blank" rel="noopener">{{ t('bannerGithub') }}</a>
         </template>
-        <template #deadline><strong>{{ t('bannerDeadline') }}</strong></template>
       </i18n-t>
     </BAlert>
     <Header :active="active" />

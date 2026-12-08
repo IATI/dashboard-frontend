@@ -29,6 +29,7 @@ const { lookup: organisationTypeName, map: orgTypeMap } = useCodelist('Organisat
 // if it did not, is useAccess's business and the gate's.
 const { publishers: myOrgs } = useMyPublishers()
 const { status: accessStatus, seesAll, slugs: mySlugs } = useAccess()
+const openAccess = useOpenAccess()
 
 // Narrowed, as opposed to seeing everything. 'none' counts: an account that
 // administers nothing is scoped to nothing, not shown the full list.
@@ -204,7 +205,7 @@ watch([search, filterType], () => {
         </BAlert>
         <!-- Says why every organisation is listed, so it does not read as a
              leak to someone who expected to see only their own. -->
-        <BAlert v-else-if="seesAll" :model-value="true" variant="info" class="mb-sm">
+        <BAlert v-else-if="seesAll && !openAccess" :model-value="true" variant="info" class="mb-sm">
           {{ t('pubScopeAll') }}
         </BAlert>
       </ClientOnly>

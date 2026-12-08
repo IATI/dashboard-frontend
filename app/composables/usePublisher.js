@@ -17,7 +17,7 @@
  */
 export function usePublisher(slug, options = {}) {
   const { stats = false } = options
-  const { public: { dashboardBase: BASE } } = useRuntimeConfig()
+  const { public: { dashboardBase: BASE, adjustedBase: ADJUSTED } } = useRuntimeConfig()
   const shortName = computed(() => unref(slug))
 
   // Returned as the AsyncData object so callers can `await` it: awaiting makes a
@@ -38,7 +38,10 @@ export function usePublisher(slug, options = {}) {
           fatal: true,
         })
       }
-      return raw
+      if (!stats || !ADJUSTED) return raw
+      // A publisher with no adjusted file keeps the API's own figures.
+      const adjusted = await $fetch(`${ADJUSTED}/${shortName.value}.json`).catch(() => null)
+      return withAdjustedFigures(raw, adjusted)
     },
     {
       watch: [shortName],

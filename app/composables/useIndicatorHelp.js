@@ -22,7 +22,7 @@ const BY_LOCALE = { en, fr }
 /**
  * The framework's indicators, in its own order, grouped by the component they
  * score. Hard-coded rather than read from a publisher's results because this is
- * the framework, not one organisation's data: 1.5, 1.8, 3.3 and 4.7 are not yet
+ * the framework, not one organisation's data: some indicators may not be
  * returned by the API, and a component's indicators should still be listed for a
  * publisher that happens to score none of them.
  *
@@ -30,7 +30,8 @@ const BY_LOCALE = { en, fr }
  * IATI-Stats keys its output on the same name. Earlier ids that have since been
  * withdrawn — the eight separate 4.8.x documents indicators, the split
  * 2.3.1/2.3.2, and 4.2_location_activity_scope_exclusion — are deliberately
- * absent.
+ * absent. 4.4 Recipient language was removed after the consultation, which is
+ * why the advanced fields skip a number.
  */
 export const FRAMEWORK_INDICATORS = [
   { component: 'organisation_fields', ids: [
@@ -61,23 +62,34 @@ export const FRAMEWORK_INDICATORS = [
   { component: 'financial_fields', ids: [
     '3.1_commitments',
     '3.2_disbursements_and_expenditures',
-    '3.3_traceability',
     '3.4_project_budgets',
   ] },
   { component: 'advanced_fields', ids: [
     '4.1_contact_info',
     '4.2_location',
     '4.3_capital_spend',
-    '4.4_recipient_language',
     '4.5_results',
     '4.6_conditions',
     '4.7_organisation_identifiers',
     '4.8_documents',
+    '4.9_traceability',
   ] },
 ]
 
-/** '2.4_title' -> '2.4', for display beside the name. */
-export const indicatorNumber = id => id.split('_')[0]
+/**
+ * Ids that have been renumbered, old -> new.
+ *
+ * Traceability moved from financial fields (3.3) to advanced fields (4.9) after
+ * the consultation. The API changes its key separately from this site, so both
+ * are understood: the old id finds the same name and description as the new one.
+ * Remove the entry once the API no longer sends the old id.
+ */
+const RENUMBERED = {
+  '3.3_traceability': '4.9_traceability',
+}
+
+/** '2.4_title' -> '2.4', for display beside the name. A renumbered id gives its new number. */
+export const indicatorNumber = id => (RENUMBERED[id] ?? id).split('_')[0]
 
 export function useIndicatorHelp() {
   const { locale } = useI18n({ useScope: 'global' })
@@ -92,8 +104,9 @@ export function useIndicatorHelp() {
    * Null rather than a placeholder: the caller decides how an undescribed
    * indicator looks, and a tooltip that says nothing is worse than no tooltip.
    */
-  const lookup = (section, id) => {
-    if (!id) return null
+  const lookup = (section, rawId) => {
+    if (!rawId) return null
+    const id = RENUMBERED[rawId] ?? rawId
     return messages.value[section]?.[id] ?? en[section]?.[id] ?? null
   }
 
@@ -109,5 +122,13 @@ export function useIndicatorHelp() {
      * the id, which produced "Iati identifier" and could not be translated.
      */
     indicatorName: id => lookup('indicatorName', id),
+    /**
+     * A single test's display name, or null where the API's own name stands.
+     *
+     * The API sends each test under an English sentence and no stable id, so
+     * the lookup is keyed on that sentence. English only lists the names that
+     * needed rewording; other locales list every test.
+     */
+    testName: name => (name === '_comment' ? null : lookup('testName', name)),
   }
 }
