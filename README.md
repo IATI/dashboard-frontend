@@ -70,7 +70,8 @@ before the Dashboard API applied them. Where `NUXT_PUBLIC_ADJUSTED_BASE` is
 set, each organisation page also reads `<base>/<publisher>.json` and lays its
 figures over the API's: four indicators (country strategies, country budgets,
 organisation identifiers and traceability), the count of files with Validator
-errors, and the ratings that follow from them. The files come from
+errors, document tests assessed at different hierarchy levels, and the ratings
+that follow from them. The files come from
 [iati-dashboard-adjustments](https://github.com/emergentally/iati-dashboard-adjustments).
 With the setting empty, the site shows the API's own figures.
 
@@ -90,7 +91,11 @@ Once the Dashboard API applies these changes itself:
    and organisation identifiers are assessed against all activities. It is
    hidden while figures are adjusted and is wrong once the API applies the
    agreed rules.
-4. Check that the API publishes `not_assessed`, the reason each test without a
+4. Check that the API publishes `hierarchy_exclusions_by_test`, the hierarchy
+   levels a single test is left out at, in the shape the adjusted files use.
+   The organisation page reads it to say which level each test is assessed
+   at. Without it, each test shows its indicator's levels.
+5. Check that the API publishes `not_assessed`, the reason each test without a
    result has none, in the shape the adjusted files use. The reasons shown
    beside those tests (`orgNotAssessed.*`) come from there, and disappear
    without it.

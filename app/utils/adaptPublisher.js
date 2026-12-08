@@ -306,7 +306,9 @@ function testGroupMeta(groupId) {
  * For a publisher with more than one hierarchy level, each activity check also
  * carries `byLevel`: the same counts for each level, from stats.by_hierarchy. Those
  * counts ignore the agreed exclusions, so an excluded level is marked
- * `assessed: false` and its counts left out.
+ * `assessed: false` and its counts left out. A level is excluded for the whole
+ * indicator, or for single checks where stats.hierarchy_exclusions_by_test
+ * says so.
  */
 function gherkinRows(stats) {
   const rows = []
@@ -315,6 +317,7 @@ function gherkinRows(stats) {
   const byHierarchy = stats.by_hierarchy ?? {}
   const levels = Object.keys(byHierarchy).sort()
   const exclusions = stats.hierarchy_exclusions ?? {}
+  const exclusionsByTest = stats.hierarchy_exclusions_by_test ?? {}
 
   for (const [groupId, tests] of Object.entries(groups)) {
     // Not a check — it reports how many activities count as current
@@ -341,7 +344,7 @@ function gherkinRows(stats) {
           ? levels.map(level => levelCounts(
             level,
             byHierarchy[level]?.gherkin_tests?.[groupId]?.[name],
-            excludedLevels(exclusions[groupId]).includes(level),
+            excludedLevels(exclusionsByTest[groupId]?.[name] ?? exclusions[groupId]).includes(level),
           ))
           : [],
       })
@@ -463,6 +466,14 @@ function adaptStats(stats) {
         .map(([indicator, value]) => [indicator, excludedLevels(value)])
         .filter(([, levels]) => levels.length),
     ),
+    // Indicator id -> check name -> the levels that check is not assessed at,
+    // for indicators whose checks are assessed at different levels.
+    hierarchyExclusionsByTest: Object.fromEntries(
+      Object.entries(stats.hierarchy_exclusions_by_test ?? {}).map(([indicator, tests]) => [
+        indicator,
+        Object.fromEntries(Object.entries(tests).map(([name, value]) => [name, excludedLevels(value)])),
+      ]),
+    ),
     activitiesByHierarchy: stats.hierarchies ?? null,
     // Each hierarchy level that has activities, with how many, in level order.
     // From by_hierarchy, which is what the checks are counted against: it puts
@@ -533,7 +544,10 @@ function adaptStats(stats) {
  * none, as { "<group id>": { "<Test name>": "<reason>" } }. Its
  * `data_downloaded` is when the data behind those figures was downloaded.
  * It may also hold `validation_summary_precalc`, with replacement counts of
- * files and of files with errors.
+ * files and of files with errors; and, for indicators whose checks are assessed
+ * at different hierarchy levels, their results in
+ * `gherkin_tests_hierarchy_exclusions` and the levels each check is left out at
+ * in `hierarchy_exclusions_by_test`.
  */
 export function withAdjustedFigures(raw, adjusted) {
   if (!raw?.stats || !adjusted) return raw
@@ -550,6 +564,11 @@ export function withAdjustedFigures(raw, adjusted) {
         ...raw.stats.validation_summary_precalc,
         ...adjusted.validation_summary_precalc,
       },
+      gherkin_tests_hierarchy_exclusions: {
+        ...raw.stats.gherkin_tests_hierarchy_exclusions,
+        ...adjusted.gherkin_tests_hierarchy_exclusions,
+      },
+      hierarchy_exclusions_by_test: adjusted.hierarchy_exclusions_by_test ?? {},
       adjusted_files_with_errors: adjusted.validation_summary_precalc != null,
       not_assessed: adjusted.not_assessed ?? {},
       adjusted_figures: true,

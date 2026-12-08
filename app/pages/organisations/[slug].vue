@@ -161,7 +161,7 @@ const hierarchyNote = computed(() => {
   const levels = st?.hierarchyLevels?.length ?? 0
   if (levels < 2) return null
 
-  const restricted = Object.keys(st.hierarchyExclusions ?? {}).length > 0
+  const restricted = Object.keys({ ...st.hierarchyExclusions, ...st.hierarchyExclusionsByTest }).length > 0
   const key = restricted ? 'orgCompHierarchyRestricted'
     : levels === 2 ? 'orgCompHierarchyAllTwo'
     : 'orgCompHierarchyAllMany'
@@ -173,17 +173,26 @@ const hierarchyDetails = ref(false)
 
 /**
  * One row per indicator that is not assessed at every hierarchy level, in
- * indicator order, saying for each level whether it is assessed there.
+ * indicator order, saying for each level whether it is assessed there. An
+ * indicator whose checks are assessed at different levels has a row per check.
  */
 const hierarchyExclusionRows = computed(() => {
   const levels = stats.value?.activitiesByLevel ?? []
-  return Object.entries(stats.value?.hierarchyExclusions ?? {})
-    .map(([groupId, excluded]) => ({
-      groupId,
-      number: indicatorNumber(groupId),
-      name: indicatorName(groupId) ?? groupId,
-      assessed: levels.map(({ level }) => !excluded.includes(level)),
-    }))
+  const byTest = stats.value?.hierarchyExclusionsByTest ?? {}
+  const row = (groupId, excluded, test) => ({
+    key: test ? `${groupId}::${test}` : groupId,
+    number: indicatorNumber(groupId),
+    name: (indicatorName(groupId) ?? groupId) + (test ? `: ${testName(test) ?? test}` : ''),
+    assessed: levels.map(({ level }) => !excluded.includes(level)),
+  })
+  const wholeIndicators = Object.entries(stats.value?.hierarchyExclusions ?? {})
+    .filter(([groupId]) => !(groupId in byTest))
+    .map(([groupId, excluded]) => row(groupId, excluded))
+  const singleChecks = Object.entries(byTest).flatMap(([groupId, tests]) =>
+    Object.entries(tests)
+      .filter(([, excluded]) => excluded.length)
+      .map(([test, excluded]) => row(groupId, excluded, test)))
+  return [...wholeIndicators, ...singleChecks]
     .sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }))
 })
 
@@ -1388,7 +1397,7 @@ const dimensions = computed(() =>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="row in hierarchyExclusionRows" :key="row.groupId">
+                <tr v-for="row in hierarchyExclusionRows" :key="row.key">
                   <th scope="row">{{ row.number }} {{ row.name }}</th>
                   <td
                     v-for="(assessed, i) in row.assessed" :key="i"
