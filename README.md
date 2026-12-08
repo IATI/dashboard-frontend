@@ -63,6 +63,38 @@ The build sets `NUXT_APP_BASE_URL=/iati-dashboard-frontend/` for the GitHub Page
 
 Dynamic publisher routes (`/exploring-data/publishers/[slug]`) are handled by a `404.html` SPA fallback generated at build time.
 
+## Adjusted figures
+
+Some changes to the tests were agreed or proposed during the consultation
+before the Dashboard API applied them. Where `NUXT_PUBLIC_ADJUSTED_BASE` is
+set, each organisation page also reads `<base>/<publisher>.json` and lays its
+figures over the API's: four indicators (country strategies, country budgets,
+organisation identifiers and traceability), the count of files with Validator
+errors, and the ratings that follow from them. The files come from
+[iati-dashboard-adjustments](https://github.com/emergentally/iati-dashboard-adjustments).
+With the setting empty, the site shows the API's own figures.
+
+### Removing them
+
+Once the Dashboard API applies these changes itself:
+
+1. Remove `NUXT_PUBLIC_ADJUSTED_BASE` from each deployment, including
+   `.github/workflows/deploy.yml`. This alone switches the adjusted figures
+   off.
+2. Remove the code, all of which has "adjusted" in its name: `adjustedBase` in
+   `nuxt.config.ts`, the fetch in `usePublisher.js`, `withAdjustedFigures` and
+   the `adjusted…` flags in `adaptPublisher.js`, the two notes and the download
+   date label on the organisation page, and the `orgCompAdjusted`,
+   `orgCompAdjustedDownloaded` and `availAdjusted` strings.
+3. Delete the `orgCompSourceAllActivities` sentence, which says traceability
+   and organisation identifiers are assessed against all activities. It is
+   hidden while figures are adjusted and is wrong once the API applies the
+   agreed rules.
+4. Check that the API publishes `not_assessed`, the reason each test without a
+   result has none, in the shape the adjusted files use. The reasons shown
+   beside those tests (`orgNotAssessed.*`) come from there, and disappear
+   without it.
+
 ## Internationalisation
 
 Translation strings live in [`i18n/locales/en.json`](i18n/locales/en.json) and [`i18n/locales/fr.json`](i18n/locales/fr.json). The language switcher is in the site header.
