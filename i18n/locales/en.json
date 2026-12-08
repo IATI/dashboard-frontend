@@ -402,6 +402,7 @@
   "availDownloadable": "Downloadable",
   "availCritical": "Critical errors",
   "availErrors": "Other errors",
+  "availAdjusted": "The count of files with other errors already reflects two changes proposed in the consultation: some Validator rules no longer count as errors, and an error counts only when it is on a current activity. The IATI Validator does not apply these changes yet, so it may show more errors than are counted here.",
   "availNone": "No errors",
   "availNFiles": "{n} files",
   "availOfChecked": "of {n} files checked",

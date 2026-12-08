@@ -403,6 +403,7 @@
   "availDownloadable": "Téléchargeables",
   "availCritical": "Erreurs critiques",
   "availErrors": "Autres erreurs",
+  "availAdjusted": "Le nombre de fichiers comportant d'autres erreurs tient déjà compte de deux changements proposés lors de la consultation : certaines règles du validateur ne comptent plus comme des erreurs, et une erreur ne compte que si elle concerne une activité en cours. Le validateur IATI n'applique pas encore ces changements ; il peut donc afficher plus d'erreurs que celles comptées ici.",
   "availNone": "Aucune erreur",
   "availNFiles": "{n} fichiers",
   "availOfChecked": "sur {n} fichiers vérifiés",

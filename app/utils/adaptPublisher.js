@@ -502,6 +502,8 @@ function adaptStats(stats) {
     tests: adaptTests(stats),
     // Whether withAdjustedFigures() replaced some of the API's tests and ratings.
     adjustedFigures: stats.adjusted_figures === true,
+    // Whether the count of files with errors is one of the replaced figures.
+    adjustedFilesWithErrors: stats.adjusted_files_with_errors === true,
     adjustedDataDownloaded: stats.adjusted_data_downloaded ?? null,
     currentActivities: adaptCurrentActivities(stats),
 
@@ -530,6 +532,8 @@ function adaptStats(stats) {
  * follow from them, and `not_assessed`: why each test with no result has
  * none, as { "<group id>": { "<Test name>": "<reason>" } }. Its
  * `data_downloaded` is when the data behind those figures was downloaded.
+ * It may also hold `validation_summary_precalc`, with replacement counts of
+ * files and of files with errors.
  */
 export function withAdjustedFigures(raw, adjusted) {
   if (!raw?.stats || !adjusted) return raw
@@ -542,6 +546,11 @@ export function withAdjustedFigures(raw, adjusted) {
         ...adjusted.comprehensiveness_new_non_gherkin,
       },
       assessment_new: adjusted.assessment_new ?? raw.stats.assessment_new,
+      validation_summary_precalc: {
+        ...raw.stats.validation_summary_precalc,
+        ...adjusted.validation_summary_precalc,
+      },
+      adjusted_files_with_errors: adjusted.validation_summary_precalc != null,
       not_assessed: adjusted.not_assessed ?? {},
       adjusted_figures: true,
       adjusted_data_downloaded: adjusted.data_downloaded ?? null,
