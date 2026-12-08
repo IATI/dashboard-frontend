@@ -43,7 +43,7 @@
   "componentHelp": {
     "downloadable": "Chaque fichier déclaré a pu être téléchargé depuis le serveur de l'organisation.",
     "no_critical_errors": "Les fichiers sont valides au regard du schéma IATI. Les fichiers non valides ne sont pas disponibles dans le Datastore IATI.",
-    "no_errors": "La part des fichiers dans lesquels le validateur IATI signale une erreur. Les erreurs du validateur IATI correspondent, dans la plupart des cas, à des problèmes structurels assez élémentaires.",
+    "no_errors": "La part des fichiers dans lesquels le validateur IATI signale une erreur sur une activité en cours, ou sur le fichier dans son ensemble. Les erreurs du validateur IATI correspondent, dans la plupart des cas, à des problèmes structurels assez élémentaires. Certaines règles du validateur ne sont pas comptées ici comme des erreurs, comme proposé lors de la consultation ; le validateur IATI peut donc afficher plus d'erreurs que celles comptées.",
     "frequency": "À quelle fréquence l'organisation met à jour ses fichiers.",
     "timeliness": "L'ancienneté des données financières au moment de leur publication (p. ex. un mois de décalage).",
     "coverage": "Les dépenses publiées en part d'un chiffre de référence indépendant portant sur la même période.",
@@ -58,10 +58,10 @@
     "1.2_annual_report": "Le fichier d'organisation renvoie au rapport annuel.",
     "1.3_allocation_policy": "Le fichier d'organisation renvoie à la politique d'affectation de l'aide.",
     "1.4_procurement_policy": "Le fichier d'organisation renvoie à la politique de passation de marchés.",
-    "1.5_country_strategy_or_mou": "Le fichier d'organisation renvoie à une stratégie pays ou sectorielle, ou à un protocole d'accord, pour chaque pays bénéficiaire.",
+    "1.5_country_strategy_or_mou": "Le fichier d'organisation renvoie à une stratégie pays ou sectorielle, ou à un protocole d'accord, pour chaque pays où l'organisation a des dépenses importantes.",
     "1.6_audit": "Le fichier d'organisation renvoie au rapport d'audit institutionnel.",
     "1.7_organisation_budget": "Le fichier d'organisation déclare des budgets totaux à un, deux et trois ans.",
-    "1.8_country_budgets": "Le fichier d'organisation déclare des budgets totaux par pays bénéficiaire, à un, deux et trois ans.",
+    "1.8_country_budgets": "Le fichier d'organisation déclare des budgets totaux à un, deux et trois ans pour chaque pays où l'organisation a des dépenses importantes.",
     "2.1_reporting_organisation": "Chaque activité déclare l'organisation déclarante, avec un type d'organisation valide.",
     "2.2_iati_identifier": "Chaque activité déclare l'identifiant IATI, commençant par l'identifiant d'organisation propre à l'organisation.",
     "2.3_implementing_organisation": "Chaque activité déclare l'organisation de mise en œuvre, avec son nom et un type d'organisation valide.",
@@ -85,20 +85,20 @@
     "4.6_conditions": "Chaque activité déclare des conditions.",
     "4.7_organisation_identifiers": "Les références d'organisation sont des identifiants d'organisation valides, afin qu'une même institution soit reconnaissable d'un publiant à l'autre.",
     "4.8_documents": "Chaque activité renvoie à ses documents : budget, conditions, appel d'offres, contrat, objectifs, évaluation d'impact, évaluation et résultats.",
-    "4.9_traceability": "La part des dépenses traçable jusqu'aux partenaires qui les ont reçues ; pour les organisations qui reçoivent des fonds plutôt qu'elles n'en octroient, le fait que le financeur soit identifié."
+    "4.9_traceability": "La part des dépenses traçable jusqu'aux partenaires qui les ont reçues ; pour les organisations qui reçoivent des fonds, le fait que le financeur et l'activité du financeur soient identifiés."
   },
   "indicatorNote": {
     "1.3_allocation_policy": "Non évalué pour les ONG (types d'organisation 21 à 24).",
     "1.4_procurement_policy": "Non évalué pour les ONG (types d'organisation 21 à 24).",
-    "1.5_country_strategy_or_mou": "Les ONG (types d'organisation 21 à 24) ne seront pas évaluées sur cet indicateur ; à noter que cela n'a pas encore été mis en œuvre.",
+    "1.5_country_strategy_or_mou": "Évalué pour les pays où les dépenses de l'organisation ont atteint en moyenne 5 millions de dollars US ou plus par an en 2023 et 2024, hors dépenses humanitaires. Une organisation sans aucun pays de ce type n'a pas de résultat. Les ONG (types d'organisation 21 à 24) ne sont pas évaluées sur cet indicateur.",
     "1.6_audit": "Il est proposé d'exclure les ONG dans le cadre ; à noter que cette exclusion n'a pas encore été mise en œuvre.",
     "1.7_organisation_budget": "Les ONG (types d'organisation 21 à 24) sont évaluées sur un budget total pour l'année précédente plutôt que sur des budgets prévisionnels. L'OMS, la FAO, l'OIT, l'UNESCO et l'ONUDI, dont les organes directeurs approuvent des budgets sur deux ans, ne sont pas évaluées sur la troisième année. Les années d'avance sont comptées à partir de la date d'évaluation et non de la date des données.",
-    "1.8_country_budgets": "Les ONG (types d'organisation 21 à 24) ne seront pas évaluées sur cet indicateur ; à noter que cela n'a pas encore été mis en œuvre. L'OMS, la FAO, l'OIT, l'UNESCO et l'ONUDI, dont les organes directeurs approuvent des budgets sur deux ans, ne seront pas évaluées sur la troisième année ; cela n'a pas non plus encore été mis en œuvre.",
+    "1.8_country_budgets": "Évalué pour les mêmes pays que l'indicateur 1.5 : ceux où les dépenses de l'organisation ont atteint en moyenne 5 millions de dollars US ou plus par an en 2023 et 2024, hors dépenses humanitaires. Un budget pour une région, utilisant les codes de région du CAD de l'OCDE, compte pour chaque pays de cette région. Les ONG (types d'organisation 21 à 24) ne sont pas évaluées sur cet indicateur. L'OMS, la FAO, l'OIT, l'UNESCO et l'ONUDI, dont les organes directeurs approuvent des budgets sur deux ans, ne sont pas évaluées sur la troisième année. Les années d'avance sont comptées à partir de la date d'évaluation et non de la date des données.",
     "3.4_project_budgets": "L'horizon d'un budget est compté à partir de la date d'évaluation et non de la date des données.",
     "4.6_conditions": "Évalué uniquement pour les activités d'une valeur égale ou supérieure à 1 million USD.",
     "4.8_documents": "Les documents de conditions et d'évaluation ne sont évalués que pour les activités d'une valeur égale ou supérieure à 1 million USD, et les évaluations d'impact que pour celles d'au moins 100 millions USD. Les documents d'appel d'offres et de contrat sont évalués pour les activités d'au moins 100 000 USD. Les types retenus sont ceux appliqués aux bailleurs publics ; ceux qu'il est raisonnable d'attendre des autres types d'organisation restent à l'étude.",
-    "4.7_organisation_identifiers": "Mesuré sur l'ensemble des activités de l'organisation et non sur ses seules activités en cours, contrairement à tous les autres indicateurs au niveau des activités.",
-    "4.9_traceability": "Le sens de traçabilité attendu dépend du type d'organisation déclarante : vers l'aval, vers les partenaires, pour les États et les fondations ; vers l'amont, vers les financeurs, pour les ONG et le secteur privé ; dans les deux sens pour les organisations multilatérales et les partenariats public-privé. Cet indicateur n'est pas mesuré sur les mêmes activités que les autres : le volet aval couvre l'ensemble de l'historique de l'organisation, et le volet amont retient une autre définition de l'activité en cours."
+    "4.7_organisation_identifiers": "Les organisations de mise en œuvre sont évaluées sur les activités en cours, sans compter l'organisation déclarante lorsqu'elle se nomme elle-même. Les organisations bénéficiaires sont évaluées sur les versements des activités en cours qui nomment plus d'une organisation de mise en œuvre autre que l'organisation déclarante ; lorsqu'il n'y a qu'un seul partenaire de mise en œuvre, le bénéficiaire est déjà clair. Un versement qui ne nomme aucun bénéficiaire est compté comme n'ayant pas d'identifiant valide. Une organisation qui ne nomme qu'elle-même comme organisation de mise en œuvre n'a pas de résultat.",
+    "4.9_traceability": "Le sens de traçabilité attendu dépend du type d'organisation déclarante : vers l'aval, vers les partenaires, pour les États et les fondations ; vers l'amont, vers les financeurs, pour les ONG et le secteur privé ; dans les deux sens pour les organisations multilatérales et les partenariats public-privé. Les trois tests sont mesurés sur les activités en cours. La traçabilité vers l'aval porte sur les versements et les dépenses, sans compter les activités dont les seules organisations de mise en œuvre sont des États, des organisations du secteur privé ou l'organisation déclarante elle-même. La traçabilité vers l'amont porte sur les fonds entrants et les engagements entrants provenant d'autres organisations, et attend l'identifiant de l'activité du financeur ; les promesses de dons entrantes ne sont pas comptées. Le test de la référence de l'organisation fournisseur vérifie que le financeur a un identifiant d'organisation valide."
   },
   "testName": {
     "_comment": "Noms d'affichage des tests, indexés sur le nom envoyé par l'API (en anglais). Un test sans entrée est affiché sous le nom de l'API. Si un scénario est reformulé en amont, son entrée ici ne correspond plus et doit être mise à jour.",
