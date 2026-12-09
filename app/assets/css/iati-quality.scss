@@ -597,6 +597,14 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
     display: flex; align-items: center; gap: 16px;
     padding: 5px 0; font-size: .82rem; color: var(--grey-70);
     & + & { border-top: 1px solid var(--grey-20) }
+    // The reason a test has no result: a sentence, so it wraps on a line of
+    // its own under the test's name instead of sitting in the score column.
+    &--reason {
+      flex-wrap: wrap; row-gap: 2px;
+      .test-list__name { flex-basis: 100% }
+      .test-list__score { width: 100%; justify-content: flex-start }
+      .check-score__na { margin-left: 0; white-space: normal }
+    }
   }
   &__name  { flex: 1; min-width: 0 }
   &__level {

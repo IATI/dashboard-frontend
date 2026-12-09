@@ -1288,7 +1288,12 @@ const dimensions = computed(() =>
               </template>
               <template #row-expansion="{ item }">
                 <ul class="test-list">
-                  <li v-for="test in item.tests" :key="test.id" class="test-list__item">
+                  <!-- A test with a stated reason for having no result puts the
+                       reason on its own line, since it is a full sentence. -->
+                  <li
+                    v-for="test in item.tests" :key="test.id" class="test-list__item"
+                    :class="{ 'test-list__item--reason': !test.denominator && notAssessedReason(test) }"
+                  >
                     <span class="test-list__name">
                       {{ testName(test.name) ?? test.name }}
                       <!-- The same check at each hierarchy level, for a
