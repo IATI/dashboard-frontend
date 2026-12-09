@@ -21,6 +21,11 @@ export default defineNuxtConfig({
       // The exploring-data CSVs will not load until that changes or a proxy is
       // put here.
       generatedBase: 'https://dev2-dashboard.iatistandard.org',
+      // The version of IATI/dashboard-tests that the Dashboard API runs: a
+      // commit or branch. Test definitions shown on the site are read from it,
+      // so it has to move when the API takes a new version.
+      // NUXT_PUBLIC_DASHBOARD_TESTS_REF sets it.
+      dashboardTestsRef: '0e6997ba4623f81ee3fa09ee34e4c21139946c29',
       // Where to read <publisher>.json files of adjusted figures, which
       // replace the API's country strategy, country budget, organisation
       // identifier and traceability tests and its ratings. Empty means the

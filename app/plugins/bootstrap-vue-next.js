@@ -1,4 +1,4 @@
-import { createBootstrap, BAlert, BCol, BCollapse, BModal, BNavbar, BNavbarNav, BNavbarToggle, BNavItem, BPagination, BProgress, BProgressBar, BRow, BTable, BTooltip } from 'bootstrap-vue-next'
+import { createBootstrap, BAlert, BCol, BCollapse, BFormRadioGroup, BModal, BNavbar, BNavbarNav, BNavbarToggle, BNavItem, BPagination, BProgress, BProgressBar, BRow, BTable, BTooltip } from 'bootstrap-vue-next'
 
 export default defineNuxtPlugin(nuxtApp => {
   // Components are registered individually rather than installing the whole
@@ -19,6 +19,7 @@ export default defineNuxtPlugin(nuxtApp => {
   nuxtApp.vueApp.component('BRow', BRow)
   nuxtApp.vueApp.component('BCol', BCol)
   nuxtApp.vueApp.component('BCollapse', BCollapse)
+  nuxtApp.vueApp.component('BFormRadioGroup', BFormRadioGroup)
   nuxtApp.vueApp.component('BTable', BTable)
   nuxtApp.vueApp.component('BPagination', BPagination)
 })
