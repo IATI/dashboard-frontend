@@ -454,5 +454,146 @@
         "passes": "The result is the share of incoming funds and incoming commitment transactions on those activities whose provider has a valid organisation identifier that is not the reporting organisation's own."
       }
     }
+  },
+  "dimensionDetail": {
+    "_comment": "The detail behind each dimension's summary, shown on request. Each dimension has a list of sections; a section has a title and any of: paragraphs, a table (columns and rows), points, notes shown after them, links, and `rules`, which adds the list of Validator rules.",
+    "availability": [
+      {
+        "title": "Which Validator rules count as errors",
+        "paragraphs": [
+          "The IATI Validator checks each file against a list of rules. As proposed in the consultation, only some of its error-level rules count here. The rest still appear on the IATI Validator but do not affect this assessment.",
+          "An error counts only when it is on a current activity, or is not tied to an activity, such as an error in an organisation file or on a file as a whole. Critical errors always count."
+        ],
+        "rules": true
+      }
+    ],
+    "timeliness": [
+      {
+        "title": "How frequency is worked out",
+        "paragraphs": [
+          "An update is counted on any day when the most recent transaction date in the organisation's data moves forward. A change that adds no newer transaction, such as a corrected title, is not an update. Updates are then counted by calendar month."
+        ],
+        "table": {
+          "columns": [
+            "Updates in…",
+            "Assessment"
+          ],
+          "rows": [
+            [
+              "7 or more of the last 12 full months, and at least one of the last 2",
+              "Monthly"
+            ],
+            [
+              "3 or more of the last 12 full months, and at least one of the last 4",
+              "Quarterly"
+            ],
+            [
+              "Each of the last two six-month periods",
+              "Six-monthly"
+            ],
+            [
+              "At least one of the last 12 months",
+              "Annually"
+            ],
+            [
+              "None of the last 12 months",
+              "Less than annual"
+            ]
+          ]
+        },
+        "notes": [
+          "An organisation that first published less than a year ago is assessed on the months it has been publishing. Monthly needs updates in 4 of the last 6 months, or in each of the last 3 for an organisation publishing for under six months. Quarterly needs an update in each of the last two quarters. Otherwise it is assessed as annual."
+        ],
+        "links": [
+          {
+            "text": "Frequency on the IATI Dashboard",
+            "url": "https://dashboard.iatistandard.org/publishing-statistics/timeliness-frequency/#h_assesment"
+          }
+        ]
+      },
+      {
+        "title": "How timeliness (time lag) is worked out",
+        "paragraphs": [
+          "Time lag looks at the calendar months for which the organisation's most recent data reports transactions of any type, going by the transaction date."
+        ],
+        "table": {
+          "columns": [
+            "Transactions reported for…",
+            "Assessment"
+          ],
+          "rows": [
+            [
+              "2 of the last 3 months",
+              "One month"
+            ],
+            [
+              "1 of the last 3 months",
+              "One quarter"
+            ],
+            [
+              "Any of the last 6 months",
+              "Six months"
+            ],
+            [
+              "Any of the last 12 months",
+              "One year"
+            ],
+            [
+              "None of the last 12 months",
+              "More than one year"
+            ]
+          ]
+        },
+        "notes": [
+          "Transaction dates in the future can distort both measures. As each date passes, the data looks newly updated although nothing new has been published."
+        ],
+        "links": [
+          {
+            "text": "Time lag on the IATI Dashboard",
+            "url": "https://dashboard.iatistandard.org/publishing-statistics/timeliness-timelag/#h_assesment"
+          }
+        ]
+      }
+    ],
+    "coverage": [
+      {
+        "title": "How coverage is worked out",
+        "paragraphs": [
+          "Coverage is the organisation's published spending as a share of an independent reference figure for the same organisation and period."
+        ],
+        "points": [
+          "Published spending is disbursements plus expenditure.",
+          "The reference figure is the first of these that exists for the organisation: UN system (CEB) expenses, UN Secretariat expenses by entity, OECD CRS disbursements, expenditure filed with the UK Charity Commission, the Dutch CBF register, US IRS Form 990 expenses and, last, the total budget the organisation declares in its own organisation file.",
+          "Spending is taken from the same period the reference covers, so the year compared varies by source.",
+          "Organisations that sit under one reference figure share its percentage.",
+          "An organisation in the CRS that publishes commitments but no spending is compared on commitments instead.",
+          "A figure above 100% usually means the two sides are not like for like, for example a reference with a narrower scope than the IATI data.",
+          "With no reference figure and no declared total budget, none of the spending can be compared. Publishing a total budget in the organisation file is enough to make coverage calculable."
+        ],
+        "links": [
+          {
+            "text": "The coverage methodology in full",
+            "url": "https://iati.github.io/dashboard-coverage/methodology/"
+          }
+        ]
+      },
+      {
+        "title": "How disaggregation is worked out",
+        "paragraphs": [
+          "Disaggregation counts the quarters in which the organisation reports transactions, averaged over the years it reports in, across a five-year window. Four means every quarter; one means a single annual total."
+        ],
+        "points": [
+          "An organisation that reports any disbursements or expenditure is assessed on those alone.",
+          "Only an organisation that reports none is assessed on its commitments instead.",
+          "This is not how often files are updated, which Timeliness measures. An organisation can update weekly and still report one annual total."
+        ],
+        "links": [
+          {
+            "text": "The coverage methodology in full",
+            "url": "https://iati.github.io/dashboard-coverage/methodology/"
+          }
+        ]
+      }
+    ]
   }
 }

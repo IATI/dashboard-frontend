@@ -116,5 +116,6 @@ const rows = computed(() => dimension.value.components.map(id => ({
         </tbody>
       </table>
     </div>
+    <DimensionMore :id="id" />
   </div>
 </template>
