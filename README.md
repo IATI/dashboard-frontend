@@ -99,6 +99,12 @@ Once the Dashboard API applies these changes itself:
    result has none, in the shape the adjusted files use. The reasons shown
    beside those tests (`orgNotAssessed.*`) come from there, and disappear
    without it.
+6. Decide where the list of Validator rules comes from. The Availability
+   detail reads `validator_rules.json` from the adjusted figures
+   (`useValidatorRules.js`), to show which rules are kept as errors and which
+   are no longer counted. Either have the Dashboard publish that list and
+   point the composable at it, or remove the `rules` section from
+   `dimensionDetail` in the indicator text files, along with the composable.
 
 ## Internationalisation
 
