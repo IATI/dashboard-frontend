@@ -510,7 +510,7 @@
       {
         "title": "Quelles règles du validateur comptent comme des erreurs",
         "paragraphs": [
-          "Le validateur IATI vérifie chaque fichier au regard d'une liste de règles. Comme proposé lors de la consultation, seules certaines de ses règles de niveau « erreur » comptent ici. Les autres apparaissent toujours dans le validateur IATI mais n'ont pas d'effet sur cette évaluation.",
+          "Le validateur IATI vérifie chaque fichier au regard d'une liste de règles. La consultation propose de conserver certaines de ses règles d'erreur comme des erreurs et de faire passer les autres en avertissements, l'une étant supprimée. Seules les règles conservées comme des erreurs comptent ici. Les autres apparaissent toujours comme des erreurs dans le validateur IATI, qui n'applique pas encore ce changement, mais n'ont pas d'effet sur cette évaluation.",
           "Une erreur ne compte que si elle porte sur une activité en cours, ou si elle n'est rattachée à aucune activité, comme une erreur dans un fichier d'organisation ou sur un fichier dans son ensemble. Les erreurs critiques comptent toujours."
         ],
         "rules": true

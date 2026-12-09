@@ -461,7 +461,7 @@
       {
         "title": "Which Validator rules count as errors",
         "paragraphs": [
-          "The IATI Validator checks each file against a list of rules. As proposed in the consultation, only some of its error-level rules count here. The rest still appear on the IATI Validator but do not affect this assessment.",
+          "The IATI Validator checks each file against a list of rules. The consultation proposes keeping some of its error rules as errors and moving the others to warnings, with one removed. Only the rules kept as errors count here. The others still appear as errors on the IATI Validator, which does not apply the change yet, but do not affect this assessment.",
           "An error counts only when it is on a current activity, or is not tied to an activity, such as an error in an organisation file or on a file as a whole. Critical errors always count."
         ],
         "rules": true
