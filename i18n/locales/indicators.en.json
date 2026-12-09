@@ -124,5 +124,335 @@
     "Capital spend is present": "Capital spend percentage is present",
     "Implementing Org Transaction Valid Refs": "Implementing organisations have a valid identifier",
     "Receiver Org Transaction Valid Refs": "Receiver organisations on disbursements have a valid identifier"
+  },
+  "testDetail": {
+    "1.1_organisation_strategy": {
+      "Organisation strategy is present": {
+        "applies": "The organisation file.",
+        "passes": "Passes when the organisation file links to a document in the category institutional strategy paper (B02)."
+      }
+    },
+    "1.2_annual_report": {
+      "Annual report is present": {
+        "applies": "The organisation file.",
+        "passes": "Passes when the organisation file links to a document in the category annual report (B01)."
+      }
+    },
+    "1.3_allocation_policy": {
+      "Allocation policy is present": {
+        "applies": "The organisation file. Not assessed for NGOs (organisation types 21 to 24).",
+        "passes": "Passes when the organisation file links to a document in the category aid allocation policy (B04)."
+      }
+    },
+    "1.4_procurement_policy": {
+      "Procurement policy is present": {
+        "applies": "The organisation file. Not assessed for NGOs (organisation types 21 to 24).",
+        "passes": "Passes when the organisation file links to a document in the category procurement policy and procedure (B05)."
+      }
+    },
+    "1.5_country_strategy_or_mou": {
+      "Country Strategy or MOU": {
+        "applies": "The countries where the organisation's disbursements and expenditure averaged USD 5 million or more a year over 2023 and 2024, leaving out humanitarian spending and spending reported against a region. Not assessed for NGOs (organisation types 21 to 24).",
+        "passes": "The result is the share of those countries for which the organisation file has a country strategy or memorandum of understanding. An organisation with no such country has no result."
+      }
+    },
+    "1.6_audit": {
+      "Audit report is present": {
+        "applies": "The organisation file.",
+        "passes": "Passes when the organisation file links to a document in the category institutional audit report (B06)."
+      }
+    },
+    "1.7_organisation_budget": {
+      "Organisation budget is available one year forward": {
+        "applies": "The organisation file. NGOs are assessed on the previous year instead.",
+        "passes": "Passes when the organisation file has a total budget whose period ends within the next 12 months."
+      },
+      "Organisation budget is available two years forward": {
+        "applies": "The organisation file. NGOs are assessed on the previous year instead.",
+        "passes": "Passes when the organisation file has a total budget whose period ends between 12 and 24 months from now."
+      },
+      "Organisation budget is available three years forward": {
+        "applies": "The organisation file. NGOs are assessed on the previous year instead. Not assessed for WHO, FAO, ILO, UNESCO and UNIDO, whose governing bodies approve budgets for two years.",
+        "passes": "Passes when the organisation file has a total budget whose period ends between 24 and 36 months from now."
+      },
+      "Organisation budget is available for the previous year": {
+        "applies": "The organisation file, for NGOs (organisation types 21 to 24) only.",
+        "passes": "Passes when the organisation file has a total budget whose period ended within the last 12 months."
+      }
+    },
+    "1.8_country_budgets": {
+      "Country budget available 1 year forward": {
+        "applies": "The countries where the organisation's disbursements and expenditure averaged USD 5 million or more a year over 2023 and 2024, leaving out humanitarian spending and spending reported against a region. Not assessed for NGOs (organisation types 21 to 24).",
+        "passes": "The result is the share of those countries with a budget in the organisation file whose period ends within the next 12 months. A budget for a region, using the OECD DAC region codes, counts for every country in that region. An organisation with no such country has no result."
+      },
+      "Country budget available 2 years forward": {
+        "applies": "The countries where the organisation's disbursements and expenditure averaged USD 5 million or more a year over 2023 and 2024, leaving out humanitarian spending and spending reported against a region. Not assessed for NGOs (organisation types 21 to 24).",
+        "passes": "The result is the share of those countries with a budget in the organisation file whose period ends between 12 and 24 months from now. A budget for a region, using the OECD DAC region codes, counts for every country in that region. An organisation with no such country has no result."
+      },
+      "Country budget available 3 years forward": {
+        "applies": "The countries where the organisation's disbursements and expenditure averaged USD 5 million or more a year over 2023 and 2024, leaving out humanitarian spending and spending reported against a region. Not assessed for NGOs (organisation types 21 to 24). Not assessed for WHO, FAO, ILO, UNESCO and UNIDO, whose governing bodies approve budgets for two years.",
+        "passes": "The result is the share of those countries with a budget in the organisation file whose period ends between 24 and 36 months from now. A budget for a region, using the OECD DAC region codes, counts for every country in that region. An organisation with no such country has no result."
+      }
+    },
+    "2.1_reporting_organisation": {
+      "Reporting organisation is present": {
+        "applies": "Current activities.",
+        "passes": "Passes when the activity gives the reporting organisation's identifier."
+      },
+      "Reporting organisation type uses the OrganisationType codelist": {
+        "applies": "Current activities.",
+        "passes": "Passes when the reporting organisation's type is on the OrganisationType codelist."
+      }
+    },
+    "2.2_iati_identifier": {
+      "IATI identifier is present": {
+        "applies": "Current activities.",
+        "passes": "Passes when the activity has an IATI identifier."
+      },
+      "IATI identifier starts with the reporting organisation ref": {
+        "applies": "Current activities.",
+        "passes": "Passes when the IATI identifier starts with the reporting organisation's identifier, or with a previous reporting organisation identifier the activity lists (other identifier type B1)."
+      }
+    },
+    "2.3_implementing_organisation": {
+      "Implementing organisation name is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when the activity names an implementing organisation (participating organisation role 4)."
+      },
+      "Implementing organisation type uses the OrganisationType codelist": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when every implementing organisation (role 4) that gives a type uses one from the OrganisationType codelist."
+      }
+    },
+    "2.4_title": {
+      "Title is present": {
+        "applies": "Current activities.",
+        "passes": "Passes when the activity has a title."
+      },
+      "Title has at least 10 characters": {
+        "applies": "Current activities.",
+        "passes": "Passes when the title is at least 10 characters long."
+      }
+    },
+    "2.5_description": {
+      "Description is present": {
+        "applies": "Current activities.",
+        "passes": "Passes when the activity has a description."
+      },
+      "Description has at least 80 characters": {
+        "applies": "Current activities.",
+        "passes": "Passes when the description is at least 80 characters long."
+      }
+    },
+    "2.6_current_status": {
+      "Current status is present": {
+        "applies": "Current activities.",
+        "passes": "Passes when the activity gives its status."
+      },
+      "Current status uses the ActivityStatus codelist": {
+        "applies": "Current activities.",
+        "passes": "Passes when the status is on the ActivityStatus codelist."
+      }
+    },
+    "2.7_dates": {
+      "Planned start date is present": {
+        "applies": "Current activities.",
+        "passes": "Passes when the activity has a planned start date (activity date type 1)."
+      },
+      "Planned end date is present": {
+        "applies": "Current activities, leaving out those with finance type 210, 432, 433, 501 or 1100, such as hybrid instruments (433) and guarantees (1100), which may have no end date.",
+        "passes": "Passes when the activity has a planned end date (activity date type 3)."
+      },
+      "Actual start date is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when the activity has an actual start date (activity date type 2)."
+      },
+      "Actual end date is present": {
+        "applies": "Current activities that are in finalisation (3) or closed (4).",
+        "passes": "Passes when the activity has an actual end date (activity date type 4)."
+      }
+    },
+    "2.8_sector": {
+      "Sector is present": {
+        "applies": "Current activities.",
+        "passes": "Passes when the activity, or any of its transactions, has a sector."
+      },
+      "Sector uses DAC CRS 5 digit purpose codes": {
+        "applies": "Current activities.",
+        "passes": "Passes when every sector code given in the OECD DAC vocabulary is on the Sector codelist. A sector with no vocabulary counts as DAC."
+      },
+      "Sector uses detailed CRS purpose codes": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4), leaving out budget support (A01, A02) and administrative costs (G01).",
+        "passes": "Passes when a DAC sector (using the Sector codelist) is given for the activity, or for every transaction, and none of them is one of the general codes such as 43010 (multisector aid) or 15110 (public sector policy)."
+      }
+    },
+    "2.9_country_or_region": {
+      "Country or region is present": {
+        "applies": "Current activities.",
+        "passes": "Passes when the activity, or any of its transactions, has a recipient country or a recipient region in the OECD DAC vocabulary. A region with no vocabulary counts as DAC."
+      },
+      "Recipient country uses the Country codelist": {
+        "applies": "Current activities that give a recipient country.",
+        "passes": "Passes when every recipient country code is on the Country codelist."
+      },
+      "Recipient region uses the Region codelist": {
+        "applies": "Current activities that give a recipient region in the OECD DAC vocabulary.",
+        "passes": "Passes when every DAC recipient region code is on the Region codelist."
+      }
+    },
+    "2.10_aid_type": {
+      "Aid type is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when the activity gives a default aid type, or any of its transactions gives an aid type."
+      },
+      "Aid type uses the AidType codelist": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when every aid type code given in the OECD DAC vocabulary is on the AidType codelist."
+      }
+    },
+    "2.11_flow_type": {
+      "Flow type is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when the activity gives a default flow type, or any of its transactions gives a flow type."
+      },
+      "Flow type uses the FlowType codelist": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when every flow type code is on the FlowType codelist."
+      }
+    },
+    "2.12_finance_type": {
+      "Finance type is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when the activity gives a default finance type, or any of its transactions gives a finance type."
+      },
+      "Finance type uses the FinanceType codelist": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when every finance type code is on the FinanceType codelist."
+      }
+    },
+    "2.13_tied_status": {
+      "Tied status is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when the activity gives a default tied status, or any of its transactions gives a tied status."
+      },
+      "Tied status uses the TiedStatus codelist": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when every tied status code is on the TiedStatus codelist."
+      }
+    },
+    "3.1_commitments": {
+      "Commitment is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when the activity has a commitment (transaction type 2) or an incoming commitment (11) with a value that is not zero."
+      }
+    },
+    "3.2_disbursements_and_expenditures": {
+      "Disbursements or expenditures are present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4).",
+        "passes": "Passes when the activity has a disbursement (transaction type 3) or an expenditure (4)."
+      }
+    },
+    "3.4_project_budgets": {
+      "Budget is available forward annually": {
+        "applies": "Current activities that are in implementation (2) or finalisation (3) and end at least six months from now, leaving out administrative costs (G01).",
+        "passes": "Passes when the activity has a budget or planned disbursement that covers a period of no more than a year and starts or ends on or after today."
+      },
+      "Budget is available forward quarterly": {
+        "applies": "Current activities that are in implementation (2) or finalisation (3) and end at least six months from now, leaving out administrative costs (G01).",
+        "passes": "Passes when the activity has a budget or planned disbursement that covers a period of no more than a quarter and starts or ends on or after today."
+      }
+    },
+    "4.1_contact_info": {
+      "Contact info is present": {
+        "applies": "Current activities.",
+        "passes": "Passes when the activity gives contact information."
+      }
+    },
+    "4.2_location": {
+      "Location is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4), leaving out those for developing countries unspecified (region 998) and aid types where a location is not expected: core support (B01, B02), debt relief (F01), spending in the donor country (H01 to H05) and administrative costs (G01).",
+        "passes": "Passes when the activity gives a sub-national location."
+      },
+      "Location has a point or a coded area": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4), leaving out those for developing countries unspecified (region 998) and aid types where a location is not expected: core support (B01, B02), debt relief (F01), spending in the donor country (H01 to H05) and administrative costs (G01).",
+        "passes": "Passes when a location gives coordinates, or an administrative area or location identifier coded with a vocabulary on the GeographicVocabulary codelist."
+      }
+    },
+    "4.3_capital_spend": {
+      "Capital spend is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4), leaving out budget support (A01, A02) and administrative costs (G01).",
+        "passes": "Passes when the activity gives the share of its spending that is capital spend."
+      }
+    },
+    "4.5_results": {
+      "Results are present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4), leaving out debt relief (F01) and administrative costs (G01).",
+        "passes": "Passes when the activity reports at least one result."
+      }
+    },
+    "4.6_conditions": {
+      "Conditions are present": {
+        "applies": "Current activities in implementation (2), finalisation (3) or closed (4) that are budget support (A01, A02), project-type interventions (C01) or debt relief (F01), are worth USD 1 million or more, and are implemented by or disbursed to a public sector organisation (types 10, 11 or 15).",
+        "passes": "Passes when the activity says whether conditions are attached."
+      }
+    },
+    "4.7_organisation_identifiers": {
+      "Implementing Org Transaction Valid Refs": {
+        "applies": "The implementing organisations named on current activities, leaving out the reporting organisation where it names itself.",
+        "passes": "The result is the share of those organisations given a valid organisation identifier: one that starts with a prefix from the OrganisationRegistrationAgency codelist or an OECD DAC channel code. An organisation that names only itself has no result."
+      },
+      "Receiver Org Transaction Valid Refs": {
+        "applies": "The disbursements of current activities that name more than one implementing organisation other than the reporting organisation, leaving out disbursements to the reporting organisation itself.",
+        "passes": "The result is the share of those disbursements whose receiver has a valid organisation identifier. A disbursement that names no receiver counts as not having one. Where there is a single implementing partner, the receiver is already clear and nothing is expected."
+      }
+    },
+    "4.8_documents": {
+      "Budget document is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4), leaving out budget support (A01, A02) and administrative costs (G01).",
+        "passes": "Passes when the activity links to a document in the category budget (A05)."
+      },
+      "Conditions document is present": {
+        "applies": "Current activities in implementation (2), finalisation (3) or closed (4) that are budget support (A01, A02), project-type interventions (C01) or debt relief (F01) and are worth USD 1 million or more.",
+        "passes": "Passes when the activity links to a document in the category conditions (A04)."
+      },
+      "Tender document is present": {
+        "applies": "Current activities in implementation (2), finalisation (3) or closed (4) that are worth USD 100,000 or more, leaving out budget support (A01, A02), core contributions to multilateral institutions (B02) and administrative costs (G01).",
+        "passes": "Passes when the activity links to a document in the category tender (A10)."
+      },
+      "Contract document is present": {
+        "applies": "Current activities in implementation (2), finalisation (3) or closed (4) that are worth USD 100,000 or more, leaving out budget support (A01, A02), core contributions to multilateral institutions (B02) and administrative costs (G01).",
+        "passes": "Passes when the activity links to a document in the category summary information about contract (A06) or contract (A11)."
+      },
+      "Objectives document or description is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4), leaving out administrative costs (G01).",
+        "passes": "Passes when the activity links to a document in the category objectives (A02), or has a description of its objectives (description type 2)."
+      },
+      "Impact appraisal document is present": {
+        "applies": "Current activities in implementation (2), finalisation (3) or closed (4) that are worth USD 100 million or more. Only project-type interventions (C01) and aid types not listed here are assessed: budget support (A01, A02), core and pooled contributions (B01 to B04), experts and technical assistance (D01, D02), scholarships (E01, E02), debt relief (F01), spending in the donor country (H01 to H05) and administrative costs (G01) are left out.",
+        "passes": "Passes when the activity links to a document in the category pre- and post-project impact appraisal (A01)."
+      },
+      "Evaluation document is present": {
+        "applies": "Current activities worth USD 1 million or more that are in finalisation (3) or closed (4), or that already link to an evaluation, leaving out administrative costs (G01).",
+        "passes": "Passes when the activity links to a document in the category review of project performance and evaluation (A07)."
+      },
+      "Results document is present": {
+        "applies": "Current activities that are in implementation (2), finalisation (3) or closed (4), leaving out debt relief (F01) and administrative costs (G01).",
+        "passes": "Passes when the activity links to a document in the category results, outcomes and outputs (A08)."
+      }
+    },
+    "4.9_traceability": {
+      "Downward traceability": {
+        "applies": "Governments, other public sector bodies, public-private partnerships, multilaterals and foundations (organisation types 10, 11, 15, 30, 40 and 60). Assessed on current activities, leaving out those whose only implementing organisations are governments, private sector organisations or the reporting organisation itself.",
+        "passes": "The result is the share of disbursements and expenditure, by value, that is on activities another organisation refers to as the source of its funds, by quoting the activity's IATI identifier as a provider activity identifier."
+      },
+      "Upward traceability": {
+        "applies": "NGOs, public-private partnerships, multilaterals, the private sector, academic institutions and others (organisation types 21 to 24, 30, 40, 70 to 73, 80 and 90). Assessed on current activities that have incoming funds (transaction type 1) or incoming commitments (11), leaving out activities funded only by the reporting organisation itself. Incoming pledges are not counted.",
+        "passes": "The result is the share of those activities on which every incoming funds and incoming commitment transaction gives the funder's activity identifier (provider activity identifier)."
+      },
+      "Provider organisation reference": {
+        "applies": "NGOs, public-private partnerships, multilaterals, the private sector, academic institutions and others (organisation types 21 to 24, 30, 40, 70 to 73, 80 and 90). Assessed on current activities that have incoming funds (transaction type 1) or incoming commitments (11), leaving out activities funded only by the reporting organisation itself. Incoming pledges are not counted.",
+        "passes": "The result is the share of incoming funds and incoming commitment transactions on those activities whose provider has a valid organisation identifier that is not the reporting organisation's own."
+      }
+    }
   }
 }
