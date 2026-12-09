@@ -557,7 +557,7 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
 .about-detail-toggle {
   display: inline-flex;
   flex-wrap: wrap;
-  margin-top: 12px;
+  margin: 16px 0;
 
   .btn-check { position: absolute; opacity: 0; pointer-events: none }
   .btn {
