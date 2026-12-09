@@ -173,6 +173,8 @@ const hierarchyDetails = ref(false)
 
 // The indicator whose detail is open, or null.
 const detailIndicator = ref(null)
+// The dimension whose explanation is open in a modal, or null.
+const detailDimension = ref(null)
 
 /**
  * One row per indicator that is not assessed at every hierarchy level, in
@@ -897,6 +899,13 @@ const dimensions = computed(() =>
       </template>
 
       <Card v-if="availabilityStats.length && !loading" :class="['mt', cardTone('availability')]" :kicker="t('dimAvailability')" :id="`dimension-availability`" tabindex="-1">
+        <template #kicker-help>
+          <button
+            type="button" class="indicator-cell__help"
+            :aria-label="t('orgDimensionHelpFor', { name: t(labelKey('dim', 'availability')) })"
+            @click="detailDimension = 'availability'"
+          >?</button>
+        </template>
         <template v-if="bandFor('availability')" #kicker-actions>
           <DimensionBand :category="bandFor('availability')" :tooltips="dimensionStarTooltips()" />
         </template>
@@ -960,6 +969,13 @@ const dimensions = computed(() =>
 
       <!-- Timeliness — update cadence and how current the data is -->
       <Card v-if="timelinessPanel" :class="['mt', cardTone('timeliness')]" :kicker="t('dimTimeliness')" :id="`dimension-timeliness`" tabindex="-1">
+        <template #kicker-help>
+          <button
+            type="button" class="indicator-cell__help"
+            :aria-label="t('orgDimensionHelpFor', { name: t(labelKey('dim', 'timeliness')) })"
+            @click="detailDimension = 'timeliness'"
+          >?</button>
+        </template>
         <template v-if="bandFor('timeliness')" #kicker-actions>
           <DimensionBand :category="bandFor('timeliness')" :tooltips="dimensionStarTooltips()" />
         </template>
@@ -1032,6 +1048,13 @@ const dimensions = computed(() =>
         :class="['mt', cardTone('coverage')]" :kicker="t('dimCoverage')"
         :id="`dimension-coverage`" tabindex="-1"
       >
+        <template #kicker-help>
+          <button
+            type="button" class="indicator-cell__help"
+            :aria-label="t('orgDimensionHelpFor', { name: t(labelKey('dim', 'coverage')) })"
+            @click="detailDimension = 'coverage'"
+          >?</button>
+        </template>
         <template v-if="bandFor('coverage')" #kicker-actions>
           <DimensionBand :category="bandFor('coverage')" :tooltips="dimensionStarTooltips()" />
         </template>
@@ -1288,7 +1311,12 @@ const dimensions = computed(() =>
               </template>
               <template #row-expansion="{ item }">
                 <ul class="test-list">
-                  <li v-for="test in item.tests" :key="test.id" class="test-list__item">
+                  <!-- A test with a stated reason for having no result puts the
+                       reason on its own line, since it is a full sentence. -->
+                  <li
+                    v-for="test in item.tests" :key="test.id" class="test-list__item"
+                    :class="{ 'test-list__item--reason': !test.denominator && notAssessedReason(test) }"
+                  >
                     <span class="test-list__name">
                       {{ testName(test.name) ?? test.name }}
                       <!-- The same check at each hierarchy level, for a
@@ -1429,6 +1457,24 @@ const dimensions = computed(() =>
           </IndicatorDetail>
         </BModal>
       </Card>
+
+      <!-- Outside the panels, so it is there whichever of them are shown. -->
+      <BModal
+        :model-value="detailDimension !== null"
+        :title="detailDimension ? t(labelKey('dim', detailDimension)) : ''"
+        modal-class="iati-design-system--enabled" size="lg" scrollable
+        @update:model-value="open => { if (!open) detailDimension = null }"
+      >
+        <template #footer>
+          <button type="button" class="iati-button" @click="detailDimension = null">
+            {{ t('orgCovClose') }}
+          </button>
+        </template>
+        <DimensionDetail v-if="detailDimension" :id="detailDimension" />
+        <p class="coverage-note">
+          <NuxtLink to="/about">{{ t('orgDimensionSeeAll') }}</NuxtLink>
+        </p>
+      </BModal>
 
       </div>
     </main>

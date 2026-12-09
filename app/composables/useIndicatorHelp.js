@@ -139,5 +139,7 @@ export function useIndicatorHelp() {
       label: lookup('testName', name) ?? name,
       ...detail,
     })),
+    /** The sections of detail behind a dimension's summary; none for a dimension without any. */
+    dimensionDetail: id => lookup('dimensionDetail', id) ?? [],
   }
 }

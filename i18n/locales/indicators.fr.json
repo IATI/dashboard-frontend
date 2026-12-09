@@ -503,5 +503,146 @@
         "passes": "Le résultat est la part des transactions de fonds entrants et d'engagements entrants de ces activités dont le fournisseur a un identifiant d'organisation valide qui n'est pas celui de l'organisation déclarante."
       }
     }
+  },
+  "dimensionDetail": {
+    "_comment": "Le détail derrière le résumé de chaque dimension, affiché sur demande. Voir indicators.en.json pour la structure.",
+    "availability": [
+      {
+        "title": "Quelles règles du validateur comptent comme des erreurs",
+        "paragraphs": [
+          "Le validateur IATI vérifie chaque fichier au regard d'une liste de règles. La consultation propose de conserver certaines de ses règles d'erreur comme des erreurs et de faire passer les autres en avertissements, l'une étant supprimée. Seules les règles conservées comme des erreurs comptent ici. Les autres apparaissent toujours comme des erreurs dans le validateur IATI, qui n'applique pas encore ce changement, mais n'ont pas d'effet sur cette évaluation.",
+          "Une erreur ne compte que si elle porte sur une activité en cours, ou si elle n'est rattachée à aucune activité, comme une erreur dans un fichier d'organisation ou sur un fichier dans son ensemble. Les erreurs critiques comptent toujours."
+        ],
+        "rules": true
+      }
+    ],
+    "timeliness": [
+      {
+        "title": "Comment la fréquence est calculée",
+        "paragraphs": [
+          "Une mise à jour est comptée chaque jour où la date de transaction la plus récente dans les données de l'organisation avance. Une modification qui n'ajoute aucune transaction plus récente, comme un titre corrigé, n'est pas une mise à jour. Les mises à jour sont ensuite comptées par mois civil."
+        ],
+        "table": {
+          "columns": [
+            "Mises à jour au cours de…",
+            "Évaluation"
+          ],
+          "rows": [
+            [
+              "7 ou plus des 12 derniers mois complets, et au moins un des 2 derniers",
+              "Mensuelle"
+            ],
+            [
+              "3 ou plus des 12 derniers mois complets, et au moins un des 4 derniers",
+              "Trimestrielle"
+            ],
+            [
+              "Chacune des deux dernières périodes de six mois",
+              "Semestrielle"
+            ],
+            [
+              "Au moins un des 12 derniers mois",
+              "Annuelle"
+            ],
+            [
+              "Aucun des 12 derniers mois",
+              "Moins d'une fois par an"
+            ]
+          ]
+        },
+        "notes": [
+          "Une organisation qui a publié pour la première fois il y a moins d'un an est évaluée sur les mois depuis lesquels elle publie. La fréquence mensuelle demande des mises à jour au cours de 4 des 6 derniers mois, ou de chacun des 3 derniers pour une organisation qui publie depuis moins de six mois. La fréquence trimestrielle demande une mise à jour au cours de chacun des deux derniers trimestres. Sinon, la fréquence est évaluée comme annuelle."
+        ],
+        "links": [
+          {
+            "text": "La fréquence sur le tableau de bord IATI",
+            "url": "https://dashboard.iatistandard.org/publishing-statistics/timeliness-frequency/#h_assesment"
+          }
+        ]
+      },
+      {
+        "title": "Comment l'actualité (le décalage) est calculée",
+        "paragraphs": [
+          "Le décalage porte sur les mois civils pour lesquels les données les plus récentes de l'organisation déclarent des transactions de tout type, d'après la date de transaction."
+        ],
+        "table": {
+          "columns": [
+            "Transactions déclarées pour…",
+            "Évaluation"
+          ],
+          "rows": [
+            [
+              "2 des 3 derniers mois",
+              "Un mois"
+            ],
+            [
+              "1 des 3 derniers mois",
+              "Un trimestre"
+            ],
+            [
+              "L'un des 6 derniers mois",
+              "Six mois"
+            ],
+            [
+              "L'un des 12 derniers mois",
+              "Un an"
+            ],
+            [
+              "Aucun des 12 derniers mois",
+              "Plus d'un an"
+            ]
+          ]
+        },
+        "notes": [
+          "Des dates de transaction dans le futur peuvent fausser les deux mesures. À mesure que chaque date passe, les données semblent mises à jour alors que rien de nouveau n'a été publié."
+        ],
+        "links": [
+          {
+            "text": "Le décalage sur le tableau de bord IATI",
+            "url": "https://dashboard.iatistandard.org/publishing-statistics/timeliness-timelag/#h_assesment"
+          }
+        ]
+      }
+    ],
+    "coverage": [
+      {
+        "title": "Comment la couverture est calculée",
+        "paragraphs": [
+          "La couverture est la part des dépenses publiées par l'organisation dans un chiffre de référence indépendant portant sur la même organisation et la même période."
+        ],
+        "points": [
+          "Les dépenses publiées sont les versements plus les dépenses.",
+          "Le chiffre de référence est le premier de ceux-ci qui existe pour l'organisation : les dépenses du système des Nations Unies (CCS), les dépenses du Secrétariat de l'ONU par entité, les versements du SNPC de l'OCDE, les dépenses déclarées à la Charity Commission britannique, le registre néerlandais du CBF, les dépenses du formulaire 990 de l'IRS américain et, en dernier lieu, le budget total que l'organisation déclare dans son propre fichier d'organisation.",
+          "Les dépenses sont prises sur la période que couvre la référence ; l'année comparée varie donc selon la source.",
+          "Les organisations qui relèvent d'un même chiffre de référence partagent son pourcentage.",
+          "Une organisation du SNPC qui publie des engagements mais aucune dépense est comparée sur les engagements.",
+          "Un chiffre supérieur à 100 % signifie le plus souvent que les deux côtés ne sont pas comparables, par exemple une référence au périmètre plus étroit que les données IATI.",
+          "Sans chiffre de référence ni budget total déclaré, aucune dépense ne peut être comparée. Publier un budget total dans le fichier d'organisation suffit pour que la couverture puisse être calculée."
+        ],
+        "links": [
+          {
+            "text": "La méthodologie de couverture complète (en anglais)",
+            "url": "https://iati.github.io/dashboard-coverage/methodology/"
+          }
+        ]
+      },
+      {
+        "title": "Comment la désagrégation est calculée",
+        "paragraphs": [
+          "La désagrégation compte les trimestres au cours desquels l'organisation déclare des transactions, en moyenne sur les années où elle en déclare, sur une période de cinq ans. Quatre signifie chaque trimestre ; un signifie un seul total annuel."
+        ],
+        "points": [
+          "Une organisation qui déclare des versements ou des dépenses est évaluée sur ceux-ci uniquement.",
+          "Seule une organisation qui n'en déclare aucun est évaluée sur ses engagements.",
+          "Il ne s'agit pas de la fréquence de mise à jour des fichiers, que mesure la dimension Ponctualité. Une organisation peut mettre à jour chaque semaine et ne déclarer qu'un total annuel."
+        ],
+        "links": [
+          {
+            "text": "La méthodologie de couverture complète (en anglais)",
+            "url": "https://iati.github.io/dashboard-coverage/methodology/"
+          }
+        ]
+      }
+    ]
   }
 }

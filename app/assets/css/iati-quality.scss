@@ -170,6 +170,8 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
     .iati-card__subtitle { margin-bottom: 0 }
     margin-bottom: 16px;
   }
+  // The heading with its help button beside it.
+  &__kicker-heading { display: flex; align-items: center; gap: 8px }
 
   &__icon   { font-size: 2rem; margin-bottom: 12px }
   &__header {
@@ -552,6 +554,45 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   }
 }
 
+// The detail behind a dimension's summary: sections that open on request.
+.dimension-more {
+  margin-top: 16px;
+  font-size: .92rem;
+  line-height: 1.5;
+
+  &__section { border-top: 1px solid var(--grey-20) }
+  &__section:last-child { border-bottom: 1px solid var(--grey-20) }
+
+  &__toggle {
+    display: flex; align-items: baseline; gap: 8px; width: 100%;
+    padding: 10px 0; background: none; border: none; text-align: left;
+    font: inherit; font-weight: 700; color: var(--teal-70); cursor: pointer;
+  }
+  &__marker { width: 1ch; flex: 0 0 auto }
+
+  &__body {
+    padding-bottom: 14px; color: var(--grey-90);
+    p { margin: 0 0 10px }
+    ul { margin: 0 0 10px; padding-left: 20px }
+    li + li { margin-top: 4px }
+    .about-table { margin: 0 0 10px }
+  }
+
+  // The Validator's rules: a number and its message to a line, under the
+  // Validator's own category names.
+  &__rules {
+    h4 { margin: 14px 0 4px; font-size: 1rem; font-weight: 700; color: var(--teal-90) }
+    h5 {
+      margin: 10px 0 4px; font-size: .8rem; font-weight: 700; color: var(--grey-70);
+      text-transform: uppercase; letter-spacing: .4px;
+    }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 0 }
+    dt { font-variant-numeric: tabular-nums; color: var(--grey-70) }
+    dd { margin: 0 }
+  }
+  &__source { margin-top: 12px; font-size: .85rem; color: var(--grey-70) }
+}
+
 // The summary/detail choice on the About page: a BFormRadioGroup in button
 // mode, drawn as two joined buttons with the chosen one filled.
 .about-detail-toggle {
@@ -597,6 +638,14 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
     display: flex; align-items: center; gap: 16px;
     padding: 5px 0; font-size: .82rem; color: var(--grey-70);
     & + & { border-top: 1px solid var(--grey-20) }
+    // The reason a test has no result: a sentence, so it wraps on a line of
+    // its own under the test's name instead of sitting in the score column.
+    &--reason {
+      flex-wrap: wrap; row-gap: 2px;
+      .test-list__name { flex-basis: 100% }
+      .test-list__score { width: 100%; justify-content: flex-start }
+      .check-score__na { margin-left: 0; white-space: normal }
+    }
   }
   &__name  { flex: 1; min-width: 0 }
   &__level {
@@ -1414,7 +1463,7 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
 // Tables follow their introduction directly, and .iati-table carries no margin
 // of its own.
 .about-table { margin-top: 16px }
-.about-dimension .about-table { margin-top: 0 }
+.dimension-detail .about-table { margin-top: 0 }
 
 // When the data behind the figures was downloaded, on its own line above the
 // footer links.
