@@ -9,88 +9,20 @@
  * descriptions, because those are what someone looking at their own assessment
  * needs in front of them.
  *
- * Both tables are generated rather than written out: the thresholds come from
- * the same methodology.json the assessment is scored against, and the indicator
- * rows from the framework's own list and the shared description file. A
- * threshold change therefore cannot leave this page stating the old one.
+ * Both tables are generated rather than written out: the thresholds by
+ * DimensionDetail, from the same methodology.json the assessment is scored
+ * against, and the indicator rows from the framework's own list and the shared
+ * description file.
  */
-import methodology from '~~/sample-data/methodology.json'
-
 definePageMeta({ active: 'about' })
 const { t } = useI18n({ useScope: 'global' })
 const { full: fullSite } = usePreviewScope()
 const { seesAll } = useAccess()
 const { indicatorHelp, indicatorNote, componentHelp, indicatorName } = useIndicatorHelp()
 
-const BANDS = ['good', 'very_good', 'excellent']
-
 // Mirrors the organisation page's panel order, so the dimensions read the same
 // way in both places.
-const DIMENSIONS = [
-  { id: 'availability',      why: 'aboutDimAvailabilityWhy', note: 'aboutDimAvailabilityRule',
-    components: ['downloadable', 'no_critical_errors', 'no_errors'] },
-  { id: 'timeliness',        why: 'aboutDimTimelinessWhy', note: 'aboutDimTimelinessRule',
-    components: ['frequency', 'timeliness'] },
-  { id: 'coverage',          why: 'aboutDimCoverageWhy',
-    components: ['coverage', 'disaggregation'] },
-  { id: 'comprehensiveness', why: 'aboutDimComprehensivenessWhy',
-    components: ['organisation_fields', 'basic_fields', 'financial_fields', 'advanced_fields'] },
-]
-
-/**
- * How one component's requirement for one band reads.
- *
- * Empty string, not a dash, where a band asks nothing of a component: the
- * cell is genuinely blank, and the intro says so. Organisation fields and
- * advanced fields have no "good" threshold, because the first star does not
- * require them.
- */
-function threshold(componentId, band) {
-  const meta = methodology.components[componentId]
-  const value = meta?.thresholds?.[band]
-  if (value === undefined) return ''
-  if (meta.unit === 'percent') return `${value}%`
-  if (meta.unit === 'count')   return t('aboutThresholdQuarters', { n: value })
-  if (meta.unit === 'boolean') return t('aboutThresholdAll')
-  // A ceiling rather than a floor: the share of files that may have an error.
-  if (meta.unit === 'max_share') {
-    return value === 0 ? t('aboutThresholdNoFiles') : t('aboutThresholdMaxShare', { value })
-  }
-  return t(labelKey('value', value))
-}
-
-/**
- * Collapses a run of identical requirements into one cell spanning them.
- *
- * Several components ask the same thing of more than one category — every
- * availability check must pass for all three, and monthly publishing earns both
- * very good and excellent — and repeating the words three times across a row
- * reads as three separate requirements that happen to coincide. One cell
- * spanning the columns says what is actually true.
- *
- * Blanks never merge. An empty cell means that category asks nothing of this
- * component, and two categories asking nothing are not one shared requirement.
- */
-function mergeRuns(values) {
-  const out = []
-  for (const text of values) {
-    const last = out.at(-1)
-    if (last && text && last.text === text) last.span++
-    else out.push({ text, span: 1 })
-  }
-  return out
-}
-
-const dimensions = computed(() => DIMENSIONS.map(dim => ({
-  ...dim,
-  label: t(labelKey('dim', dim.id)),
-  rows: dim.components.map(id => ({
-    id,
-    label: t(labelKey('sub', id)),
-    help: componentHelp(id),
-    cells: mergeRuns(BANDS.map(band => threshold(id, band))),
-  })),
-})))
+const DIMENSIONS = ['availability', 'timeliness', 'coverage', 'comprehensiveness']
 
 // Computed, not a plain array: t() in a one-off .map runs at setup and keeps
 // whatever the locale was then, so switching language left these labels behind
@@ -214,43 +146,9 @@ const VALIDATOR_URL = 'https://validator.iatistandard.org/'
         <p class="about-prose">{{ t('aboutDimensionsIntro') }}</p>
 
         <div class="about-dimensions">
-          <section v-for="dim in dimensions" :key="dim.id" class="about-dimension">
-            <h3 class="about-dimension__title">{{ dim.label }}</h3>
-            <p class="about-dimension__why">{{ t(dim.why) }}</p>
-            <!-- How the components combine, where it is more than "all of them" -->
-            <p v-if="dim.note" class="about-dimension__why">{{ t(dim.note) }}</p>
-            <div class="iati-table">
-              <table class="about-table">
-              <caption class="visually-hidden">{{ dim.label }}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{{ t('aboutColComponent') }}</th>
-                  <th scope="col" class="about-table__measures">{{ t('aboutColMeasures') }}</th>
-                  <th v-for="(band, i) in BANDS" :key="band" scope="col" class="about-table__band">
-                    <span class="about-table__band-name">{{ t(labelKey('category', band)) }}</span>
-                    <Stars :category="band" size="sm" decorative />
-                    <span class="visually-hidden">{{ i + 1 }}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in dim.rows" :key="row.id">
-                  <th scope="row">{{ row.label }}</th>
-                  <td class="about-table__measures">{{ row.help }}</td>
-                  <td
-                    v-for="(cell, i) in row.cells" :key="i"
-                    :colspan="cell.span > 1 ? cell.span : undefined"
-                    class="about-table__band"
-                  >
-                    <span v-if="cell.text">{{ cell.text }}</span>
-                    <span v-else class="about-table__blank">
-                      <span class="visually-hidden">{{ t('aboutThresholdNotRequired') }}</span>
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-              </table>
-            </div>
+          <section v-for="id in DIMENSIONS" :key="id" class="about-dimension">
+            <h3 class="about-dimension__title">{{ t(labelKey('dim', id)) }}</h3>
+            <DimensionDetail :id="id" />
           </section>
         </div>
       </Card>

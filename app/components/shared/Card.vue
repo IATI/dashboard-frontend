@@ -26,8 +26,11 @@ defineProps({
       <!-- The kicker is this card's heading when there is no title under it,
            which is how every dimension panel uses it. With a title it is an
            eyebrow above that title, and the title is the heading instead. -->
-      <div v-if="$slots['kicker-actions']" class="iati-card__kicker-row">
-        <component :is="title ? 'p' : 'h2'" class="iati-card__subtitle">{{ kicker }}</component>
+      <div v-if="$slots['kicker-actions'] || $slots['kicker-help']" class="iati-card__kicker-row">
+        <div class="iati-card__kicker-heading">
+          <component :is="title ? 'p' : 'h2'" class="iati-card__subtitle">{{ kicker }}</component>
+          <slot name="kicker-help" />
+        </div>
         <slot name="kicker-actions" />
       </div>
       <component v-else :is="title ? 'p' : 'h2'" class="iati-card__subtitle">{{ kicker }}</component>

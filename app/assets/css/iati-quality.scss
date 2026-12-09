@@ -170,6 +170,8 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
     .iati-card__subtitle { margin-bottom: 0 }
     margin-bottom: 16px;
   }
+  // The heading with its help button beside it.
+  &__kicker-heading { display: flex; align-items: center; gap: 8px }
 
   &__icon   { font-size: 2rem; margin-bottom: 12px }
   &__header {
@@ -1422,7 +1424,7 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
 // Tables follow their introduction directly, and .iati-table carries no margin
 // of its own.
 .about-table { margin-top: 16px }
-.about-dimension .about-table { margin-top: 0 }
+.dimension-detail .about-table { margin-top: 0 }
 
 // When the data behind the figures was downloaded, on its own line above the
 // footer links.

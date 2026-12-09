@@ -534,6 +534,8 @@
   "orgChartBudgetShort": "Budgets",
   "orgCovPeriodNote": "Le montant des dépenses IATI indiqué ici couvre l’exercice comptable de {entity}, qui ne correspond pas à l’année civile ; il diffère donc des montants présentés ailleurs sur cette page.",
   "orgIndicatorHelpFor": "Ce que mesure « {name} »",
+  "orgDimensionHelpFor": "Comment « {name} » est évalué",
+  "orgDimensionSeeAll": "Voir comment chaque dimension est évaluée",
   "aboutTitle": "À propos",
   "aboutEyebrow": "Méthodologie",
   "aboutBreadcrumb": "À propos",
