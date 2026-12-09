@@ -173,5 +173,335 @@
     "Impact appraisal document is present": "Le document d'évaluation d'impact est présent",
     "Evaluation document is present": "Le document d'évaluation est présent",
     "Results document is present": "Le document de résultats est présent"
+  },
+  "testDetail": {
+    "1.1_organisation_strategy": {
+      "Organisation strategy is present": {
+        "applies": "Le fichier d'organisation.",
+        "passes": "Réussi lorsque le fichier d'organisation renvoie à un document de la catégorie document de stratégie institutionnelle (B02)."
+      }
+    },
+    "1.2_annual_report": {
+      "Annual report is present": {
+        "applies": "Le fichier d'organisation.",
+        "passes": "Réussi lorsque le fichier d'organisation renvoie à un document de la catégorie rapport annuel (B01)."
+      }
+    },
+    "1.3_allocation_policy": {
+      "Allocation policy is present": {
+        "applies": "Le fichier d'organisation. Non évalué pour les ONG (types d'organisation 21 à 24).",
+        "passes": "Réussi lorsque le fichier d'organisation renvoie à un document de la catégorie politique d'affectation de l'aide (B04)."
+      }
+    },
+    "1.4_procurement_policy": {
+      "Procurement policy is present": {
+        "applies": "Le fichier d'organisation. Non évalué pour les ONG (types d'organisation 21 à 24).",
+        "passes": "Réussi lorsque le fichier d'organisation renvoie à un document de la catégorie politique et procédure de passation de marchés (B05)."
+      }
+    },
+    "1.5_country_strategy_or_mou": {
+      "Country Strategy or MOU": {
+        "applies": "Les pays où les versements et les dépenses de l'organisation ont atteint en moyenne 5 millions de dollars US ou plus par an en 2023 et 2024, hors dépenses humanitaires et dépenses déclarées pour une région. Non évalué pour les ONG (types d'organisation 21 à 24).",
+        "passes": "Le résultat est la part de ces pays pour lesquels le fichier d'organisation comporte une stratégie pays ou un protocole d'accord. Une organisation sans aucun pays de ce type n'a pas de résultat."
+      }
+    },
+    "1.6_audit": {
+      "Audit report is present": {
+        "applies": "Le fichier d'organisation.",
+        "passes": "Réussi lorsque le fichier d'organisation renvoie à un document de la catégorie rapport d'audit institutionnel (B06)."
+      }
+    },
+    "1.7_organisation_budget": {
+      "Organisation budget is available one year forward": {
+        "applies": "Le fichier d'organisation. Les ONG sont évaluées sur l'année précédente.",
+        "passes": "Réussi lorsque le fichier d'organisation comporte un budget total dont la période se termine dans les 12 prochains mois."
+      },
+      "Organisation budget is available two years forward": {
+        "applies": "Le fichier d'organisation. Les ONG sont évaluées sur l'année précédente.",
+        "passes": "Réussi lorsque le fichier d'organisation comporte un budget total dont la période se termine dans 12 à 24 mois."
+      },
+      "Organisation budget is available three years forward": {
+        "applies": "Le fichier d'organisation. Les ONG sont évaluées sur l'année précédente. Non évalué pour l'OMS, la FAO, l'OIT, l'UNESCO et l'ONUDI, dont les organes directeurs approuvent des budgets sur deux ans.",
+        "passes": "Réussi lorsque le fichier d'organisation comporte un budget total dont la période se termine dans 24 à 36 mois."
+      },
+      "Organisation budget is available for the previous year": {
+        "applies": "Le fichier d'organisation, pour les ONG (types d'organisation 21 à 24) uniquement.",
+        "passes": "Réussi lorsque le fichier d'organisation comporte un budget total dont la période s'est terminée au cours des 12 derniers mois."
+      }
+    },
+    "1.8_country_budgets": {
+      "Country budget available 1 year forward": {
+        "applies": "Les pays où les versements et les dépenses de l'organisation ont atteint en moyenne 5 millions de dollars US ou plus par an en 2023 et 2024, hors dépenses humanitaires et dépenses déclarées pour une région. Non évalué pour les ONG (types d'organisation 21 à 24).",
+        "passes": "Le résultat est la part de ces pays ayant, dans le fichier d'organisation, un budget dont la période se termine dans les 12 prochains mois. Un budget pour une région, utilisant les codes de région du CAD de l'OCDE, compte pour chaque pays de cette région. Une organisation sans aucun pays de ce type n'a pas de résultat."
+      },
+      "Country budget available 2 years forward": {
+        "applies": "Les pays où les versements et les dépenses de l'organisation ont atteint en moyenne 5 millions de dollars US ou plus par an en 2023 et 2024, hors dépenses humanitaires et dépenses déclarées pour une région. Non évalué pour les ONG (types d'organisation 21 à 24).",
+        "passes": "Le résultat est la part de ces pays ayant, dans le fichier d'organisation, un budget dont la période se termine dans 12 à 24 mois. Un budget pour une région, utilisant les codes de région du CAD de l'OCDE, compte pour chaque pays de cette région. Une organisation sans aucun pays de ce type n'a pas de résultat."
+      },
+      "Country budget available 3 years forward": {
+        "applies": "Les pays où les versements et les dépenses de l'organisation ont atteint en moyenne 5 millions de dollars US ou plus par an en 2023 et 2024, hors dépenses humanitaires et dépenses déclarées pour une région. Non évalué pour les ONG (types d'organisation 21 à 24). Non évalué pour l'OMS, la FAO, l'OIT, l'UNESCO et l'ONUDI, dont les organes directeurs approuvent des budgets sur deux ans.",
+        "passes": "Le résultat est la part de ces pays ayant, dans le fichier d'organisation, un budget dont la période se termine dans 24 à 36 mois. Un budget pour une région, utilisant les codes de région du CAD de l'OCDE, compte pour chaque pays de cette région. Une organisation sans aucun pays de ce type n'a pas de résultat."
+      }
+    },
+    "2.1_reporting_organisation": {
+      "Reporting organisation is present": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque l'activité indique l'identifiant de l'organisation déclarante."
+      },
+      "Reporting organisation type uses the OrganisationType codelist": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque le type de l'organisation déclarante figure dans la liste de codes OrganisationType."
+      }
+    },
+    "2.2_iati_identifier": {
+      "IATI identifier is present": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque l'activité a un identifiant IATI."
+      },
+      "IATI identifier starts with the reporting organisation ref": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque l'identifiant IATI commence par l'identifiant de l'organisation déclarante, ou par un ancien identifiant d'organisation déclarante que l'activité mentionne (autre identifiant de type B1)."
+      }
+    },
+    "2.3_implementing_organisation": {
+      "Implementing organisation name is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque l'activité nomme une organisation de mise en œuvre (organisation participante de rôle 4)."
+      },
+      "Implementing organisation type uses the OrganisationType codelist": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque chaque organisation de mise en œuvre (rôle 4) qui indique un type en utilise un de la liste de codes OrganisationType."
+      }
+    },
+    "2.4_title": {
+      "Title is present": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque l'activité a un titre."
+      },
+      "Title has at least 10 characters": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque le titre compte au moins 10 caractères."
+      }
+    },
+    "2.5_description": {
+      "Description is present": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque l'activité a une description."
+      },
+      "Description has at least 80 characters": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque la description compte au moins 80 caractères."
+      }
+    },
+    "2.6_current_status": {
+      "Current status is present": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque l'activité indique son statut."
+      },
+      "Current status uses the ActivityStatus codelist": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque le statut figure dans la liste de codes ActivityStatus."
+      }
+    },
+    "2.7_dates": {
+      "Planned start date is present": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque l'activité a une date de début prévue (date d'activité de type 1)."
+      },
+      "Planned end date is present": {
+        "applies": "Les activités en cours, à l'exclusion de celles dont le type de financement est 210, 432, 433, 501 ou 1100, comme les instruments hybrides (433) et les garanties (1100), qui peuvent ne pas avoir de date de fin.",
+        "passes": "Réussi lorsque l'activité a une date de fin prévue (date d'activité de type 3)."
+      },
+      "Actual start date is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque l'activité a une date de début effective (date d'activité de type 2)."
+      },
+      "Actual end date is present": {
+        "applies": "Les activités en cours qui sont en phase de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque l'activité a une date de fin effective (date d'activité de type 4)."
+      }
+    },
+    "2.8_sector": {
+      "Sector is present": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque l'activité, ou l'une de ses transactions, a un secteur."
+      },
+      "Sector uses DAC CRS 5 digit purpose codes": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque chaque code de secteur donné dans le vocabulaire du CAD de l'OCDE figure dans la liste de codes Sector. Un secteur sans vocabulaire est compté comme relevant du CAD."
+      },
+      "Sector uses detailed CRS purpose codes": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4), à l'exclusion de l'appui budgétaire (A01, A02) et des frais administratifs (G01).",
+        "passes": "Réussi lorsqu'un secteur du CAD (de la liste de codes Sector) est donné pour l'activité, ou pour chaque transaction, et qu'aucun d'eux n'est l'un des codes généraux tels que 43010 (aide plurisectorielle) ou 15110 (politiques publiques et gestion administrative)."
+      }
+    },
+    "2.9_country_or_region": {
+      "Country or region is present": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque l'activité, ou l'une de ses transactions, a un pays bénéficiaire ou une région bénéficiaire dans le vocabulaire du CAD de l'OCDE. Une région sans vocabulaire est comptée comme relevant du CAD."
+      },
+      "Recipient country uses the Country codelist": {
+        "applies": "Les activités en cours qui indiquent un pays bénéficiaire.",
+        "passes": "Réussi lorsque chaque code de pays bénéficiaire figure dans la liste de codes Country."
+      },
+      "Recipient region uses the Region codelist": {
+        "applies": "Les activités en cours qui indiquent une région bénéficiaire dans le vocabulaire du CAD de l'OCDE.",
+        "passes": "Réussi lorsque chaque code de région bénéficiaire du CAD figure dans la liste de codes Region."
+      }
+    },
+    "2.10_aid_type": {
+      "Aid type is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque l'activité indique un type d'aide par défaut, ou que l'une de ses transactions en indique un."
+      },
+      "Aid type uses the AidType codelist": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque chaque code de type d'aide donné dans le vocabulaire du CAD de l'OCDE figure dans la liste de codes AidType."
+      }
+    },
+    "2.11_flow_type": {
+      "Flow type is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque l'activité indique un type d'apport par défaut, ou que l'une de ses transactions en indique un."
+      },
+      "Flow type uses the FlowType codelist": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque chaque code de type d'apport figure dans la liste de codes FlowType."
+      }
+    },
+    "2.12_finance_type": {
+      "Finance type is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque l'activité indique un type de financement par défaut, ou que l'une de ses transactions en indique un."
+      },
+      "Finance type uses the FinanceType codelist": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque chaque code de type de financement figure dans la liste de codes FinanceType."
+      }
+    },
+    "2.13_tied_status": {
+      "Tied status is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque l'activité indique un caractère lié de l'aide par défaut, ou que l'une de ses transactions en indique un."
+      },
+      "Tied status uses the TiedStatus codelist": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque chaque code de caractère lié de l'aide figure dans la liste de codes TiedStatus."
+      }
+    },
+    "3.1_commitments": {
+      "Commitment is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque l'activité a un engagement (type de transaction 2) ou un engagement entrant (11) dont la valeur n'est pas nulle."
+      }
+    },
+    "3.2_disbursements_and_expenditures": {
+      "Disbursements or expenditures are present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4).",
+        "passes": "Réussi lorsque l'activité a un versement (type de transaction 3) ou une dépense (4)."
+      }
+    },
+    "3.4_project_budgets": {
+      "Budget is available forward annually": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2) ou de finalisation (3) et qui se terminent dans six mois ou plus, à l'exclusion des frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité a un budget ou un versement prévu qui couvre une période d'un an au plus et qui commence ou se termine aujourd'hui ou plus tard."
+      },
+      "Budget is available forward quarterly": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2) ou de finalisation (3) et qui se terminent dans six mois ou plus, à l'exclusion des frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité a un budget ou un versement prévu qui couvre une période d'un trimestre au plus et qui commence ou se termine aujourd'hui ou plus tard."
+      }
+    },
+    "4.1_contact_info": {
+      "Contact info is present": {
+        "applies": "Les activités en cours.",
+        "passes": "Réussi lorsque l'activité donne des coordonnées de contact."
+      }
+    },
+    "4.2_location": {
+      "Location is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4), à l'exclusion de celles destinées aux pays en développement non spécifiés (région 998) et des types d'aide pour lesquels une localisation n'est pas attendue : soutien de base (B01, B02), allégements de dette (F01), dépenses dans le pays donneur (H01 à H05) et frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité indique une localisation infranationale."
+      },
+      "Location has a point or a coded area": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4), à l'exclusion de celles destinées aux pays en développement non spécifiés (région 998) et des types d'aide pour lesquels une localisation n'est pas attendue : soutien de base (B01, B02), allégements de dette (F01), dépenses dans le pays donneur (H01 à H05) et frais administratifs (G01).",
+        "passes": "Réussi lorsqu'une localisation donne des coordonnées, ou une zone administrative ou un identifiant de lieu codé avec un vocabulaire de la liste de codes GeographicVocabulary."
+      }
+    },
+    "4.3_capital_spend": {
+      "Capital spend is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4), à l'exclusion de l'appui budgétaire (A01, A02) et des frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité indique la part de ses dépenses consacrée aux dépenses d'investissement."
+      }
+    },
+    "4.5_results": {
+      "Results are present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4), à l'exclusion des allégements de dette (F01) et des frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité déclare au moins un résultat."
+      }
+    },
+    "4.6_conditions": {
+      "Conditions are present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4), qui relèvent de l'appui budgétaire (A01, A02), des interventions de type projet (C01) ou des allégements de dette (F01), dont la valeur est d'au moins 1 million USD, et qui sont mises en œuvre par une organisation du secteur public (types 10, 11 ou 15) ou dont les versements lui sont destinés.",
+        "passes": "Réussi lorsque l'activité indique si des conditions y sont attachées."
+      }
+    },
+    "4.7_organisation_identifiers": {
+      "Implementing Org Transaction Valid Refs": {
+        "applies": "Les organisations de mise en œuvre nommées sur les activités en cours, sans compter l'organisation déclarante lorsqu'elle se nomme elle-même.",
+        "passes": "Le résultat est la part de ces organisations ayant un identifiant d'organisation valide : un identifiant qui commence par un préfixe de la liste de codes OrganisationRegistrationAgency ou par un code de canal du CAD de l'OCDE. Une organisation qui ne nomme qu'elle-même n'a pas de résultat."
+      },
+      "Receiver Org Transaction Valid Refs": {
+        "applies": "Les versements des activités en cours qui nomment plus d'une organisation de mise en œuvre autre que l'organisation déclarante, sans compter les versements à l'organisation déclarante elle-même.",
+        "passes": "Le résultat est la part de ces versements dont le bénéficiaire a un identifiant d'organisation valide. Un versement qui ne nomme aucun bénéficiaire est compté comme n'en ayant pas. Lorsqu'il n'y a qu'un seul partenaire de mise en œuvre, le bénéficiaire est déjà clair et rien n'est attendu."
+      }
+    },
+    "4.8_documents": {
+      "Budget document is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4), à l'exclusion de l'appui budgétaire (A01, A02) et des frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité renvoie à un document de la catégorie budget (A05)."
+      },
+      "Conditions document is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4), qui relèvent de l'appui budgétaire (A01, A02), des interventions de type projet (C01) ou des allégements de dette (F01) et dont la valeur est d'au moins 1 million USD.",
+        "passes": "Réussi lorsque l'activité renvoie à un document de la catégorie conditions (A04)."
+      },
+      "Tender document is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4) et dont la valeur est d'au moins 100 000 USD, à l'exclusion de l'appui budgétaire (A01, A02), des contributions de base aux institutions multilatérales (B02) et des frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité renvoie à un document de la catégorie appel d'offres (A10)."
+      },
+      "Contract document is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4) et dont la valeur est d'au moins 100 000 USD, à l'exclusion de l'appui budgétaire (A01, A02), des contributions de base aux institutions multilatérales (B02) et des frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité renvoie à un document de la catégorie informations résumées sur le contrat (A06) ou contrat (A11)."
+      },
+      "Objectives document or description is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4), à l'exclusion des frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité renvoie à un document de la catégorie objectifs (A02), ou comporte une description de ses objectifs (description de type 2)."
+      },
+      "Impact appraisal document is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4) et dont la valeur est d'au moins 100 millions USD. Seuls sont évalués les interventions de type projet (C01) et les types d'aide qui ne figurent pas dans la liste suivante : l'appui budgétaire (A01, A02), les contributions de base et les fonds communs (B01 à B04), les experts et l'assistance technique (D01, D02), les bourses (E01, E02), les allégements de dette (F01), les dépenses dans le pays donneur (H01 à H05) et les frais administratifs (G01) sont exclus.",
+        "passes": "Réussi lorsque l'activité renvoie à un document de la catégorie évaluation d'impact avant et après projet (A01)."
+      },
+      "Evaluation document is present": {
+        "applies": "Les activités en cours dont la valeur est d'au moins 1 million USD et qui sont en phase de finalisation (3) ou clôturées (4), ou qui renvoient déjà à une évaluation, à l'exclusion des frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité renvoie à un document de la catégorie examen de la performance du projet et évaluation (A07)."
+      },
+      "Results document is present": {
+        "applies": "Les activités en cours qui sont en phase de mise en œuvre (2), de finalisation (3) ou clôturées (4), à l'exclusion des allégements de dette (F01) et des frais administratifs (G01).",
+        "passes": "Réussi lorsque l'activité renvoie à un document de la catégorie résultats, effets et produits (A08)."
+      }
+    },
+    "4.9_traceability": {
+      "Downward traceability": {
+        "applies": "Les États, les autres organismes du secteur public, les partenariats public-privé, les organisations multilatérales et les fondations (types d'organisation 10, 11, 15, 30, 40 et 60). Évalué sur les activités en cours, sans compter celles dont les seules organisations de mise en œuvre sont des États, des organisations du secteur privé ou l'organisation déclarante elle-même.",
+        "passes": "Le résultat est la part des versements et des dépenses, en valeur, qui porte sur des activités qu'une autre organisation désigne comme la source de ses fonds, en citant l'identifiant IATI de l'activité comme identifiant de l'activité du fournisseur."
+      },
+      "Upward traceability": {
+        "applies": "Les ONG, les partenariats public-privé, les organisations multilatérales, le secteur privé, les établissements universitaires et les autres organisations (types d'organisation 21 à 24, 30, 40, 70 à 73, 80 et 90). Évalué sur les activités en cours qui ont des fonds entrants (type de transaction 1) ou des engagements entrants (11), sans compter les activités financées uniquement par l'organisation déclarante elle-même. Les promesses de dons entrantes ne sont pas comptées.",
+        "passes": "Le résultat est la part de ces activités sur lesquelles chaque transaction de fonds entrants et d'engagement entrant donne l'identifiant de l'activité du financeur (identifiant de l'activité du fournisseur)."
+      },
+      "Provider organisation reference": {
+        "applies": "Les ONG, les partenariats public-privé, les organisations multilatérales, le secteur privé, les établissements universitaires et les autres organisations (types d'organisation 21 à 24, 30, 40, 70 à 73, 80 et 90). Évalué sur les activités en cours qui ont des fonds entrants (type de transaction 1) ou des engagements entrants (11), sans compter les activités financées uniquement par l'organisation déclarante elle-même. Les promesses de dons entrantes ne sont pas comptées.",
+        "passes": "Le résultat est la part des transactions de fonds entrants et d'engagements entrants de ces activités dont le fournisseur a un identifiant d'organisation valide qui n'est pas celui de l'organisation déclarante."
+      }
+    }
   }
 }
