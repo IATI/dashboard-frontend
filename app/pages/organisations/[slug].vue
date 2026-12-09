@@ -171,6 +171,9 @@ const hierarchyNote = computed(() => {
 // Whether the table of hierarchy exclusions is open.
 const hierarchyDetails = ref(false)
 
+// The indicator whose detail is open, or null.
+const detailIndicator = ref(null)
+
 /**
  * One row per indicator that is not assessed at every hierarchy level, in
  * indicator order, saying for each level whether it is assessed there. An
@@ -1261,17 +1264,12 @@ const dimensions = computed(() =>
                     {{ indicatorName(item.groupId) ?? item.indicator }}
                   </span>
                   <!-- Right-aligned so the names stay scannable down the column -->
-                  <BTooltip
+                  <button
                     v-if="indicatorHelp(item.groupId)"
-                    :title="indicatorHelp(item.groupId)" placement="top" noninteractive
-                  >
-                    <template #target>
-                      <span
-                        class="indicator-cell__help" role="img"
-                        :aria-label="t('orgIndicatorHelpFor', { name: item.indicator })"
-                      >?</span>
-                    </template>
-                  </BTooltip>
+                    type="button" class="indicator-cell__help"
+                    :aria-label="t('orgIndicatorHelpFor', { name: indicatorName(item.groupId) ?? item.indicator })"
+                    @click.stop="detailIndicator = item.groupId"
+                  >?</button>
                 </span>
               </template>
               <template #cell(value)="{ item }">
@@ -1410,6 +1408,25 @@ const dimensions = computed(() =>
             </table>
           </div>
           <p class="coverage-note">{{ t('orgHierarchyOthers', { email: SUPPORT_EMAIL }) }}</p>
+        </BModal>
+
+        <BModal
+          :model-value="detailIndicator !== null"
+          :title="detailIndicator ? `${indicatorNumber(detailIndicator)} ${indicatorName(detailIndicator) ?? ''}` : ''"
+          modal-class="iati-design-system--enabled" size="lg" scrollable
+          @update:model-value="open => { if (!open) detailIndicator = null }"
+        >
+          <template #footer>
+            <button type="button" class="iati-button" @click="detailIndicator = null">
+              {{ t('orgCovClose') }}
+            </button>
+          </template>
+          <!-- Keyed so each indicator starts with its definitions closed. -->
+          <IndicatorDetail v-if="detailIndicator" :id="detailIndicator" :key="detailIndicator">
+            <template #links>
+              <NuxtLink :to="{ path: '/about', hash: `#${detailIndicator}` }">{{ t('detailSeeAll') }}</NuxtLink>
+            </template>
+          </IndicatorDetail>
         </BModal>
       </Card>
 

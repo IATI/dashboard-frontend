@@ -119,6 +119,15 @@ const indicatorGroups = computed(() => FRAMEWORK_INDICATORS.map(group => ({
   })),
 })))
 
+// Whether the indicator table also shows each indicator's tests and their
+// definitions. A link to one indicator, such as /about#2.8_sector, opens them.
+const route = useRoute()
+const isIndicator = hash => FRAMEWORK_INDICATORS.some(group => group.ids.includes(hash.slice(1)))
+const fullDetail = ref(isIndicator(route.hash))
+onMounted(() => {
+  if (fullDetail.value) nextTick(() => document.getElementById(route.hash.slice(1))?.scrollIntoView())
+})
+
 const FRAMEWORK_URL = 'https://connect.iatistandard.org/post/reimagining-data-quality-consultation-new-metrics-and-dashbaord-13842373'
 // Where the consultation happens: one issue per indicator and per component.
 const TESTS_URL = 'https://github.com/IATI/dashboard-tests'
@@ -247,6 +256,9 @@ const VALIDATOR_URL = 'https://validator.iatistandard.org/'
           <p>{{ t('aboutIndicatorsIntro') }}</p>
           <p>{{ t('aboutIndicatorsOrgFileNote') }}</p>
         </div>
+        <BFormCheckbox v-model="fullDetail" switch class="about-detail-switch">
+          {{ t('aboutFullDetail') }}
+        </BFormCheckbox>
 
         <div class="iati-table">
           <table class="about-table about-table--indicators">
@@ -268,12 +280,18 @@ const VALIDATOR_URL = 'https://validator.iatistandard.org/'
                 <span class="about-table__group-help">{{ group.help }}</span>
               </th>
             </tr>
-            <tr v-for="row in group.rows" :key="row.id">
-              <td class="about-table__number">{{ row.number }}</td>
-              <th scope="row">{{ row.name }}</th>
-              <td>{{ row.help }}</td>
-              <td class="about-table__note">{{ row.note }}</td>
-            </tr>
+            <template v-for="row in group.rows" :key="row.id">
+              <tr :id="row.id">
+                <td class="about-table__number">{{ row.number }}</td>
+                <th scope="row">{{ row.name }}</th>
+                <td>{{ row.help }}</td>
+                <td class="about-table__note">{{ row.note }}</td>
+              </tr>
+              <tr v-if="fullDetail" class="about-table__detail">
+                <td />
+                <td colspan="3"><IndicatorDetail :id="row.id" definitions-open /></td>
+              </tr>
+            </template>
           </tbody>
           </table>
         </div>

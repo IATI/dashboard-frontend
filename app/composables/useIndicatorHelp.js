@@ -130,5 +130,14 @@ export function useIndicatorHelp() {
      * needed rewording; other locales list every test.
      */
     testName: name => (name === '_comment' ? null : lookup('testName', name)),
+    /**
+     * An indicator's tests in order, each with its display name, the activities
+     * it is assessed on (`applies`) and what makes one pass (`passes`).
+     */
+    testDetails: id => Object.entries(lookup('testDetail', id) ?? {}).map(([name, detail]) => ({
+      name,
+      label: lookup('testName', name) ?? name,
+      ...detail,
+    })),
   }
 }
