@@ -552,7 +552,26 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   }
 }
 
-.about-detail-switch { margin-top: 12px }
+// The summary/detail choice on the About page: a BFormRadioGroup in button
+// mode, drawn as two joined buttons with the chosen one filled.
+.about-detail-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin-top: 12px;
+
+  .btn-check { position: absolute; opacity: 0; pointer-events: none }
+  .btn {
+    padding: 6px 14px;
+    border: 1px solid var(--teal-70);
+    background: #fff;
+    color: var(--teal-70);
+    font-size: .9rem;
+    cursor: pointer;
+  }
+  .btn + .btn-check + .btn { margin-left: -1px }
+  .btn-check:checked + .btn { background: var(--teal-70); color: #fff }
+  .btn-check:focus-visible + .btn { outline: 2px solid var(--teal-90); outline-offset: 2px }
+}
 .iati-design-system--enabled .about-table tbody tr.about-table__detail td { background: #fff; border-top: none }
 
 .expander {

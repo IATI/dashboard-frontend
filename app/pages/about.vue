@@ -124,6 +124,10 @@ const indicatorGroups = computed(() => FRAMEWORK_INDICATORS.map(group => ({
 const route = useRoute()
 const isIndicator = hash => FRAMEWORK_INDICATORS.some(group => group.ids.includes(hash.slice(1)))
 const fullDetail = ref(isIndicator(route.hash))
+const detailOptions = computed(() => [
+  { text: t('aboutSummary'), value: false },
+  { text: t('aboutFullDetail'), value: true },
+])
 onMounted(() => {
   if (fullDetail.value) nextTick(() => document.getElementById(route.hash.slice(1))?.scrollIntoView())
 })
@@ -256,9 +260,10 @@ const VALIDATOR_URL = 'https://validator.iatistandard.org/'
           <p>{{ t('aboutIndicatorsIntro') }}</p>
           <p>{{ t('aboutIndicatorsOrgFileNote') }}</p>
         </div>
-        <BFormCheckbox v-model="fullDetail" switch class="about-detail-switch">
-          {{ t('aboutFullDetail') }}
-        </BFormCheckbox>
+        <BFormRadioGroup
+          v-model="fullDetail" :options="detailOptions" buttons
+          class="about-detail-toggle" :aria-label="t('aboutDetailToggleLabel')"
+        />
 
         <div class="iati-table">
           <table class="about-table about-table--indicators">
