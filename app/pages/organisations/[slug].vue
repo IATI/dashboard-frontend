@@ -447,13 +447,13 @@ const levelLabel = ({ level, assessed, numerator, denominator }) => (assessed
 const notApplicableLabel = component =>
   t(component === 'organisation_fields' ? 'orgTestNoOrganisations' : 'orgTestNoActivities')
 
-// The day the data behind the adjusted figures was downloaded.
-const adjustedDownloadedLabel = computed(() => {
-  const iso = stats.value?.adjustedDataDownloaded
-  if (!iso) return null
-  return new Date(iso)
-    .toLocaleDateString(locale.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-})
+const longDate = iso => (iso
+  ? new Date(iso).toLocaleDateString(locale.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : null)
+// The day the data behind the adjusted figures was downloaded, and the day
+// the figures were calculated from it.
+const adjustedDownloadedLabel = computed(() => longDate(stats.value?.adjustedDataDownloaded))
+const adjustedCalculatedLabel = computed(() => longDate(stats.value?.adjustedCalculated))
 
 /** Why a check has no result, where the data gives a reason we have wording for. */
 const notAssessedReason = test =>
@@ -1381,7 +1381,10 @@ const dimensions = computed(() =>
         </p>
         <p v-if="stats?.adjustedFigures" class="comp-source">
           {{ t('orgCompAdjusted') }}
-          <template v-if="adjustedDownloadedLabel">
+          <template v-if="adjustedDownloadedLabel && adjustedCalculatedLabel">
+            {{ t('orgCompAdjustedCalculated', { calculated: adjustedCalculatedLabel, date: adjustedDownloadedLabel }) }}
+          </template>
+          <template v-else-if="adjustedDownloadedLabel">
             {{ t('orgCompAdjustedDownloaded', { date: adjustedDownloadedLabel }) }}
           </template>
         </p>

@@ -623,6 +623,7 @@
   "orgCompSourceAllActivities": "La traçabilité et les identifiants d'organisation font exception : ils sont actuellement évalués sur l'ensemble des activités, et non sur les seules activités en cours.",
   "footerDataDownloaded": "Généré à partir des données téléchargées le {date} (à {time} UTC). Il s'agit de l'heure de début du téléchargement. Les modifications apportées après cette heure peuvent ne pas être prises en compte.",
   "orgCompAdjustedDownloaded": "Ces quatre indicateurs utilisent des données téléchargées le {date}.",
+  "orgCompAdjustedCalculated": "Ces quatre indicateurs ont été calculés pour la dernière fois le {calculated}, à partir de données téléchargées le {date}.",
   "orgCompAdjusted": "Quatre indicateurs de cette page tiennent déjà compte des changements convenus lors de la consultation : les stratégies par pays, les budgets par pays, les identifiants d'organisation et la traçabilité. Tant que le développement de l'infrastructure du tableau de bord se poursuit, ces indicateurs sont calculés séparément du reste du tableau de bord et peuvent donc être mis à jour à un moment légèrement différent des autres chiffres de cette page.",
   "orgCompSourceCurrentLink": "Ce qui constitue une activité en cours",
   "orgCompHierarchyRestricted": "Cette organisation publie des activités à plusieurs niveaux hiérarchiques. Certains indicateurs ont été restreints afin d'exclure les activités de certains niveaux. Ouvrez un indicateur pour en savoir plus. Écrivez à {email} si vous souhaitez apporter des modifications.",
