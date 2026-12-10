@@ -86,7 +86,8 @@ Once the Dashboard API applies these changes itself:
    `nuxt.config.ts`, the fetch in `usePublisher.js`, `withAdjustedFigures` and
    the `adjusted…` flags in `adaptPublisher.js`, the two notes and the download
    date label on the organisation page, and the `orgCompAdjusted`,
-   `orgCompAdjustedDownloaded` and `availAdjusted` strings.
+   `orgCompAdjustedCalculated`, `orgCompAdjustedDownloaded` and
+   `availAdjusted` strings.
 3. Delete the `orgCompSourceAllActivities` sentence, which says traceability
    and organisation identifiers are assessed against all activities. It is
    hidden while figures are adjusted and is wrong once the API applies the

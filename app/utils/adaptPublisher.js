@@ -516,6 +516,7 @@ function adaptStats(stats) {
     // Whether the count of files with errors is one of the replaced figures.
     adjustedFilesWithErrors: stats.adjusted_files_with_errors === true,
     adjustedDataDownloaded: stats.adjusted_data_downloaded ?? null,
+    adjustedCalculated: stats.adjusted_calculated ?? null,
     currentActivities: adaptCurrentActivities(stats),
 
     assessment: adaptAssessment(stats),
@@ -542,7 +543,8 @@ function adaptStats(stats) {
  * comprehensiveness_new_non_gherkin, the ratings in assessment_new that
  * follow from them, and `not_assessed`: why each test with no result has
  * none, as { "<group id>": { "<Test name>": "<reason>" } }. Its
- * `data_downloaded` is when the data behind those figures was downloaded.
+ * `data_downloaded` is when the data behind those figures was downloaded,
+ * and `calculated` when the figures were worked out from it.
  * It may also hold `validation_summary_precalc`, with replacement counts of
  * files and of files with errors; and, for indicators whose checks are assessed
  * at different hierarchy levels, their results in
@@ -573,6 +575,7 @@ export function withAdjustedFigures(raw, adjusted) {
       not_assessed: adjusted.not_assessed ?? {},
       adjusted_figures: true,
       adjusted_data_downloaded: adjusted.data_downloaded ?? null,
+      adjusted_calculated: adjusted.calculated ?? null,
     },
   }
 }
