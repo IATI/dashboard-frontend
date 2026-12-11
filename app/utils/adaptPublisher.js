@@ -545,6 +545,8 @@ function adaptStats(stats) {
  * none, as { "<group id>": { "<Test name>": "<reason>" } }. Its
  * `data_downloaded` is when the data behind those figures was downloaded,
  * and `calculated` when the figures were worked out from it.
+ * Its `download_errors_by_type` holds the download results those ratings were
+ * based on, so the download failures shown match the Availability rating.
  * It may also hold `validation_summary_precalc`, with replacement counts of
  * files and of files with errors; and, for indicators whose checks are assessed
  * at different hierarchy levels, their results in
@@ -570,6 +572,7 @@ export function withAdjustedFigures(raw, adjusted) {
         ...raw.stats.gherkin_tests_hierarchy_exclusions,
         ...adjusted.gherkin_tests_hierarchy_exclusions,
       },
+      download_errors_by_type: adjusted.download_errors_by_type ?? raw.stats.download_errors_by_type,
       hierarchy_exclusions_by_test: adjusted.hierarchy_exclusions_by_test ?? {},
       adjusted_files_with_errors: adjusted.validation_summary_precalc != null,
       not_assessed: adjusted.not_assessed ?? {},
