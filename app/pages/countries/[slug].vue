@@ -7,6 +7,8 @@ import vSelect from 'vue-select'
 
 definePageMeta({ active: 'country' })
 const { t, locale } = useI18n({ useScope: 'global' })
+// The overview is only within reach with ?full, so the crumb links to it only then.
+const { full: fullSite } = usePreviewScope()
 const route = useRoute()
 
 const code = computed(() => String(route.params.slug || 'KE').toUpperCase())
@@ -58,7 +60,7 @@ const summaryNote = computed(() => [
 
 <template>
   <div>
-    <Crumbs :path="[{ label: t('breadPublishingQuality'), href: '/' }, { label: t('navCountry'), href: '/countries' }, { label: countryName }]" />
+    <Crumbs :path="[{ label: t('breadPublishingQuality'), href: fullSite ? '/' : null }, { label: t('navCountry'), href: '/countries' }, { label: countryName }]" />
     <TitleBar :eyebrow="t('countryEyebrow')" :title="countryName">
       <template v-if="file" #meta>
         <span><strong>{{ file.publishers.length }}</strong> {{ t('countryMetaPublishers') }}</span>

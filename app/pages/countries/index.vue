@@ -5,6 +5,8 @@
  */
 definePageMeta({ active: 'country' })
 const { t, locale } = useI18n({ useScope: 'global' })
+// The overview is only within reach with ?full, so the crumb links to it only then.
+const { full: fullSite } = usePreviewScope()
 const { lookup: countryNameFor } = useCodelist('Country')
 
 const WORKSHOP_COUNTRIES = ['BW', 'SZ', 'LS', 'MW', 'NG', 'ZM', 'ZW']
@@ -17,7 +19,7 @@ const countries = computed(() =>
 
 <template>
   <div>
-    <Crumbs :path="[{ label: t('breadPublishingQuality'), href: '/' }, { label: t('navCountry') }]" />
+    <Crumbs :path="[{ label: t('breadPublishingQuality'), href: fullSite ? '/' : null }, { label: t('navCountry') }]" />
     <TitleBar :eyebrow="t('countryEyebrow')" :title="t('navCountry')" />
 
     <main class="main">

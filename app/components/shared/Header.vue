@@ -12,11 +12,12 @@ const { user, ready, isSignedIn, signIn, signOut } = useAuth()
 //
 // Two separate filters, both applied.
 //
-// ?full is about how finished a page is: only the organisations pages and the
-// methodology are ready, so the rest are not offered to anyone without it
-// (see usePreviewScope). Access is about whose data a page shows: the
-// cross-publisher views are only for accounts on the all-organisations list.
-// Requiring both means ?full can never surface a link the gate would refuse.
+// ?full is about how finished a page is: only the organisations pages, the
+// country pages and the methodology are ready, so the rest are not offered to
+// anyone without it (see usePreviewScope). Access is about whose data a page
+// shows: the cross-publisher views are only for accounts on the
+// all-organisations list. Requiring both means ?full can never surface a link
+// the gate would refuse.
 const { full: fullSite } = usePreviewScope()
 const { seesAll } = useAccess()
 const openAccess = useOpenAccess()
@@ -32,7 +33,8 @@ const ALL_NAV = [
 
 const navItems = computed(() =>
   ALL_NAV
-    .filter(item => routeAccess(item.to) !== 'all' || (fullSite.value && seesAll.value))
+    .filter(item => fullSite.value || isPreviewPath(item.to))
+    .filter(item => routeAccess(item.to) !== 'all' || seesAll.value)
     .map(item => ({ ...item, label: t(item.labelKey) })),
 )
 

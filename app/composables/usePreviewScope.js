@@ -1,9 +1,9 @@
 /**
  * Which pages the preview shows.
  *
- * For the publisher preview only the organisations list and an organisation's
- * own page are finished, so everything else is out of reach by default and the
- * nav does not offer it. `?full` opens the rest up, `?full=0` closes it again.
+ * Only the organisations list, an organisation's own page, the country pages
+ * and the methodology are finished, so everything else is out of reach by
+ * default and the nav does not offer it. `?full` opens the rest up, `?full=0` closes it again.
  *
  * The choice is remembered, because a flag that only lived in the query string
  * would be lost on the first internal link and would have to be re-typed on
@@ -23,7 +23,9 @@ export function isPreviewPath(path) {
   // normalisePath for the same reason routeAccess needs it: a prerendered page
   // is served as a directory, so '/about' arrives as '/about/'.
   const p = normalisePath(path)
-  return p === '/about' || p === '/organisations' || p.startsWith('/organisations/')
+  return p === '/about'
+    || p === '/organisations' || p.startsWith('/organisations/')
+    || p === '/countries' || p.startsWith('/countries/')
 }
 
 export function usePreviewScope() {
