@@ -633,6 +633,18 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   --vs-dropdown-option--active-color: #fff;
 }
 .country-note { font-size: .95rem; color: var(--grey-70); margin: 10px 0 }
+// The countries listed on the countries page.
+.country-links {
+  list-style: none; padding: 0; margin: 14px 0;
+  display: flex; flex-wrap: wrap; gap: 10px;
+
+  a {
+    display: block; padding: 10px 18px;
+    border: 1px solid var(--teal-70); background: #fff;
+    color: var(--teal-90); font-weight: 600; text-decoration: none;
+  }
+  a:hover, a:focus-visible { background: var(--teal-70); color: #fff }
+}
 // Above a later section's heading. The design system's own rule for
 // .section-title sets no margin and outranks the .mt utility.
 .iati-design-system--enabled .section-title.country-section { margin-top: 28px }

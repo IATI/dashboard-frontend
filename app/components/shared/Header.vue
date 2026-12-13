@@ -24,7 +24,7 @@ const openAccess = useOpenAccess()
 const ALL_NAV = [
   { key: 'overall',   to: '/',              labelKey: 'navOverview' },
   { key: 'groups',    to: '/groups/10',     labelKey: 'navGroups' },
-  { key: 'country',   to: '/countries/KE',  labelKey: 'navCountry' },
+  { key: 'country',   to: '/countries',     labelKey: 'navCountry' },
   { key: 'org',       to: '/organisations', labelKey: 'navOrganisations' },
   { key: 'exploring', to: '/exploring-data', labelKey: 'navExploring' },
   { key: 'about',     to: '/about',          labelKey: 'navAbout' },

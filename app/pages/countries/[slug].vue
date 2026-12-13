@@ -58,7 +58,7 @@ const summaryNote = computed(() => [
 
 <template>
   <div>
-    <Crumbs :path="[{ label: t('breadPublishingQuality'), href: '/' }, { label: t('navCountry') }, { label: countryName }]" />
+    <Crumbs :path="[{ label: t('breadPublishingQuality'), href: '/' }, { label: t('navCountry'), href: '/countries' }, { label: countryName }]" />
     <TitleBar :eyebrow="t('countryEyebrow')" :title="countryName">
       <template v-if="file" #meta>
         <span><strong>{{ file.publishers.length }}</strong> {{ t('countryMetaPublishers') }}</span>

@@ -149,6 +149,8 @@
   "countryOutsideCrsIntro": "These publishers report spending in {country} to IATI but do not report to the CRS, so they have no CRS figure to be weighted by. The spending shown for them is from their IATI data.",
   "countryNoPublisherTitle": "CRS reporters with no IATI publisher",
   "countryNoPublisherIntro": "The CRS reports spending in {country} by these donors and agencies, which are not matched to any IATI publisher.",
+  "countryWorkshopTitle": "Countries at the IATI Africa Dialogue workshop",
+  "countryWorkshopIntro": "The countries taking part in the workshop in Pretoria, 14 and 15 December 2026. Any other country can be chosen from the list on a country page.",
   "countryChartNoData": "No recent budget or spending data has been published for this country.",
   "countryColDonor": "Donor or agency",
   "countryMissingText1": "Users can flag interest in",

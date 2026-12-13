@@ -149,6 +149,8 @@
   "countryOutsideCrsIntro": "Ces organisations déclarent des dépenses en {country} à l’IATI mais ne déclarent pas au CRS ; elles n’ont donc pas de chiffre du CRS pour la pondération. Les dépenses indiquées proviennent de leurs données IATI.",
   "countryNoPublisherTitle": "Déclarants au CRS sans organisation déclarante à l’IATI",
   "countryNoPublisherIntro": "Le CRS déclare des dépenses en {country} pour ces donneurs et agences, qui ne correspondent à aucune organisation déclarante à l’IATI.",
+  "countryWorkshopTitle": "Pays participant à l’atelier du Dialogue africain de l’IATI",
+  "countryWorkshopIntro": "Les pays qui participent à l’atelier de Pretoria, les 14 et 15 décembre 2026. Tout autre pays peut être choisi dans la liste figurant sur la page d’un pays.",
   "countryChartNoData": "Aucune donnée récente de budget ou de dépenses n’a été publiée pour ce pays.",
   "countryColDonor": "Donneur ou agence",
   "countryMissingText1": "Les utilisateurs peuvent signaler leur intérêt pour",
