@@ -31,6 +31,10 @@ export default defineNuxtConfig({
       // identifier and traceability tests and its ratings. Empty means the
       // API's own figures are used; NUXT_PUBLIC_ADJUSTED_BASE sets it.
       adjustedBase: '',
+      // Where to read countries/<code>.json, each country's spending by
+      // publisher, and countries/index.json, the list of countries. The
+      // coverage pipeline publishes them; NUXT_PUBLIC_COUNTRY_BASE sets it.
+      countryBase: 'https://iati.github.io/dashboard-coverage/data',
       // The preview notice across the top of every page, which says the
       // dashboard is not public yet and where to send feedback. On until the
       // consultation closes; NUXT_PUBLIC_SHOW_DEV_BANNER=false turns it off
@@ -68,7 +72,7 @@ export default defineNuxtConfig({
   },
   vite: {
     optimizeDeps: {
-      include: ['bootstrap-vue-next', 'chart.js', 'vue-chartjs', 'papaparse', '@asgardeo/auth-spa'],
+      include: ['bootstrap-vue-next', 'chart.js', 'vue-chartjs', 'papaparse', '@asgardeo/auth-spa', 'vue-select'],
     },
     css: {
       preprocessorOptions: {

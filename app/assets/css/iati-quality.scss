@@ -613,6 +613,36 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   .btn-check:checked + .btn { background: var(--teal-70); color: #fff }
   .btn-check:focus-visible + .btn { outline: 2px solid var(--teal-90); outline-offset: 2px }
 }
+// ─── Country page ─────────────────────────────────────────────────────────────
+.country-controls {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px;
+  font-size: .9rem; font-weight: 700; color: var(--grey-70);
+  margin-bottom: 14px;
+
+  &__country, &__source { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+}
+// The country picker, a vue-select.
+.country-select {
+  min-width: 18em;
+  background: #fff;
+  font-weight: 600;
+  --vs-border-color: var(--teal-70);
+  --vs-border-radius: 0;
+  --vs-selected-color: var(--teal-90);
+  --vs-dropdown-option--active-bg: var(--teal-70);
+  --vs-dropdown-option--active-color: #fff;
+}
+.country-note { font-size: .95rem; color: var(--grey-70); margin: 10px 0 }
+// Above a later section's heading. The design system's own rule for
+// .section-title sets no margin and outranks the .mt utility.
+.iati-design-system--enabled .section-title.country-section { margin-top: 28px }
+.bignum__unit { font-size: 1.2rem }
+.country-table {
+  &__none { color: var(--grey-60); font-size: .82rem }
+  &__note { font-size: .8rem; color: var(--grey-60); margin: 8px 12px 0 }
+  &__more { margin: 10px 12px }
+}
+
 .iati-design-system--enabled .about-table tbody tr.about-table__detail td { background: #fff; border-top: none }
 
 .expander {

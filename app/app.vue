@@ -35,5 +35,6 @@ useHead({
 <style>
 @import 'iati-design-system/dist/css/iati.css';
 @import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';
+@import 'vue-select/dist/vue-select.css';
 @import './assets/css/iati-quality.scss';
 </style>

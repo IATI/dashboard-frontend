@@ -107,6 +107,25 @@ Once the Dashboard API applies these changes itself:
    point the composable at it, or remove the `rules` section from
    `dimensionDetail` in the indicator text files, along with the composable.
 
+## Country pages
+
+A country page (`/countries/<code>`) lists the publishers with spending in one
+recipient country, with their assessments, sorted and weighted by their
+average yearly spending over five years, in IATI data or in the OECD CRS. It
+reads three files and has no data of its own:
+
+- `<NUXT_PUBLIC_COUNTRY_BASE>/countries/<code>.json`: the country's spending
+  by publisher, from the
+  [coverage pipeline](https://github.com/IATI/dashboard-coverage).
+- `<NUXT_PUBLIC_COUNTRY_BASE>/countries/index.json`: the list of countries.
+- `<NUXT_PUBLIC_ADJUSTED_BASE>/assessments.json`: each publisher's overall
+  assessment and its assessment on each dimension. Without it the page shows
+  spending and no assessments. When the adjusted figures are removed, the page
+  needs these assessments from the Dashboard instead
+  (`useCountrySpending.js`).
+
+The tables are worked out in `app/utils/countryPublishers.js`.
+
 ## Internationalisation
 
 Translation strings live in [`i18n/locales/en.json`](i18n/locales/en.json) and [`i18n/locales/fr.json`](i18n/locales/fr.json). The language switcher is in the site header.

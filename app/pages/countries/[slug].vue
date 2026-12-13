@@ -1,245 +1,155 @@
 <script setup>
+/**
+ * One recipient country: the publishers with spending there and their assessments,
+ * sorted and weighted by their average yearly spending in IATI data or in the OECD CRS.
+ */
+import vSelect from 'vue-select'
+
 definePageMeta({ active: 'country' })
-const { t } = useI18n({ useScope: 'global' })
+const { t, locale } = useI18n({ useScope: 'global' })
 const route = useRoute()
-const { countries, partnerDisagg, partnerComp } = useCountryData()
 
-const countryId = ref((route.params.slug || 'KE').toString().toUpperCase())
-const source = ref('crs') // 'crs' | 'iati'
+const code = computed(() => String(route.params.slug || 'KE').toUpperCase())
+const { file: published, status, countries, assessments } = useCountrySpending(code)
+// Countries the CRS reports no spending for are left out: they are mostly not aid recipients.
+const file = computed(() => (published.value?.crs?.average?.total_usd ? published.value : null))
+const { lookup: countryNameFor } = useCodelist('Country')
+const countryName = computed(() => countryNameFor(code.value))
 
-const country = computed(() => countries.find((c) => c.id === countryId.value))
-const countryName = (id) => t('country' + id)
+// Which spending the publishers are sorted and weighted by: 'iati' or 'crs'.
+// Kept when moving from one country to another.
+const source = useState('country-source', () => 'iati')
+// Spending under either is the yearly average over the five years the file gives.
+const average = name => file.value?.[name]?.average
+const sourceName = name => t(name === 'iati' ? 'countrySourceIati' : 'countrySourceCrs', { from: average(name)?.from_year, to: average(name)?.to_year })
+const sourceOptions = computed(() => ['iati', 'crs'].map(name => ({ value: name, text: sourceName(name) })))
 
-const spendKey = computed(() => (source.value === 'crs' ? 'ref24' : 'iati25'))
-const spendLabel = computed(() => (source.value === 'crs' ? t('countryRankCRS') : t('countryRankIATI')))
+const publisherAssessments = computed(() => assessments.value?.publishers ?? null)
+const rows = computed(() => publisherRows(file.value, publisherAssessments.value, source.value))
+const outsideCrs = computed(() => publishersOutsideCrs(file.value, publisherAssessments.value))
+const withoutPublisher = computed(() => crsEntitiesWithoutPublisher(file.value))
+const shares = computed(() => goodOrBetterShares(rows.value))
 
-const timelinessMap = { Monthly: 'timeMonthly', Quarterly: 'timeQuarterly', 'Six-Monthly': 'timeSixMonthly', Annual: 'timeAnnual', 'Less than Annual': 'timeLessAnnual' }
-const tTimeliness = (val) => val ? t(timelinessMap[val] ?? val) : null
+const countryOptions = computed(() =>
+  (countries.value ?? [])
+    .filter(entry => entry.crs_average_usd)
+    .map(entry => ({ code: entry.country, name: countryNameFor(entry.country) }))
+    .sort((a, b) => a.name.localeCompare(b.name, locale.value)))
+const openCountry = chosen => navigateTo(`/countries/${chosen}`)
 
-const ranked = computed(() =>
-  [...country.value.partners].sort((a, b) => b[spendKey.value] - a[spendKey.value])
-)
+const number = (value, digits) =>
+  value.toLocaleString(locale.value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+const amount = usd => (usd >= 1e9
+  ? t('countryUsdBillions', { n: number(usd / 1e9, 2) })
+  : t('countryUsdMillions', { n: number(usd / 1e6, 1) }))
+const percent = share => Math.round(share * 100)
 
-const totalSpend = computed(() => country.value.partners.reduce((s, p) => s + p[spendKey.value], 0))
+const calculated = computed(() => (assessments.value?.calculated
+  ? new Date(assessments.value.calculated).toLocaleDateString(locale.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : null))
 
-// Coverage is always measured against the authoritative OECD/CRS reference,
-// regardless of which column the table is currently sorted/displayed by.
-const coveredSpend = computed(() =>
-  country.value.partners.filter((p) => p.onIati).reduce((s, p) => s + p.ref24, 0)
-)
-const totalRefSpend = computed(() => country.value.partners.reduce((s, p) => s + p.ref24, 0))
-const spendCoveredPct = computed(() => Math.round((100 * coveredSpend.value) / totalRefSpend.value))
-
-// Share of shown publishers that are IATI members (Availability dimension).
-const availabilityPct = computed(() => {
-  const n = country.value.partners.filter((p) => p.onIati).length
-  return Math.round((100 * n) / country.value.partners.length)
-})
-
-// Share of shown publishers meeting the framework's "Good" Timeliness threshold
-// (quarterly or monthly reporting).
-const timelinessPct = computed(() => {
-  const n = country.value.partners.filter((p) => p.timeliness === 'Monthly' || p.timeliness === 'Quarterly').length
-  return Math.round((100 * n) / country.value.partners.length)
-})
-
-const missing = computed(() => country.value.partners.filter((p) => !p.onIati))
-const missingSpendPct = computed(() =>
-  Math.round((100 * missing.value.reduce((s, p) => s + p.ref24, 0)) / totalRefSpend.value)
-)
-
-// Biggest-impact target: largest reference spend among partners who are missing,
-// publish no data for this sector, or have weak coverage (below the "Good" threshold).
-const impactTarget = computed(() => {
-  const candidates = country.value.partners.filter((p) => !p.onIati || p.score === null || p.score < 40)
-  return candidates.sort((a, b) => b.ref24 - a.ref24)[0]
-})
-
-// Weighted average comprehensiveness across partners that have a score, weighted by ref24 spend.
-const compPct = computed(() => {
-  let weightedSum = 0
-  let totalWeight = 0
-  for (const p of country.value.partners) {
-    const c = partnerComp[p.name]
-    if (c !== undefined) {
-      weightedSum += p.ref24 * c
-      totalWeight += p.ref24
-    }
-  }
-  return totalWeight > 0 ? Math.round(weightedSum / totalWeight) : null
-})
-
-function levelFor(score) {
-  if (score === null || score === undefined) return 'bad'
-  if (score >= 80) return 'good'
-  if (score >= 60) return 'good'
-  if (score >= 40) return 'ok'
-  return 'warn'
-}
-function barVariantFor(pct) {
-  if (pct >= 60) return 'good'
-  if (pct >= 40) return null
-  return 'warn'
-}
-function pctOfTotal(p) {
-  return Math.round((100 * p[spendKey.value]) / totalSpend.value)
-}
-function timelinessLevel(t) {
-  if (t === 'Monthly' || t === 'Quarterly') return 'good'
-  if (t === 'Six-Monthly') return 'ok'
-  if (t === 'Annual') return 'warn'
-  return 'bad'
-}
-function metricLevel(v) {
-  if (v >= 80) return 'good'
-  if (v >= 60) return 'ok'
-  return 'warn'
-}
+// The sentences under the summary figures, joined by spaces.
+const summaryNote = computed(() => [
+  t('countrySummaryNote', { source: sourceName(source.value), country: countryName.value }),
+  shares.value.assessedShare !== null && t('countrySummaryAssessed', { share: percent(shares.value.assessedShare) }),
+  calculated.value && t('countryAssessmentsCalculated', { date: calculated.value }),
+].filter(Boolean).join(' '))
 </script>
 
 <template>
   <div>
-    <Crumbs :path="[{ label: t('breadPublishingQuality'), href: '/' }, { label: t('navCountry') }, { label: countryName(country.id) }]" />
-    <TitleBar :eyebrow="t('countryEyebrow')" :title="countryName(country.id)">
-      <template #meta>
-        <span><strong>{{ country.partners.length }}</strong> {{ t('countryMetaPartners') }}</span>
-        <span><strong>{{ t('countryMetaSector') }}</strong> Health &amp; Population (CRS 12000&ndash;14000)</span>
-        <span><strong>{{ t('countryMetaReference') }}</strong> OECD/DAC CRS, 2024 (latest full year)</span>
-        <span><strong>{{ t('countryMetaRanked') }}</strong> {{ spendLabel }}</span>
+    <Crumbs :path="[{ label: t('breadPublishingQuality'), href: '/' }, { label: t('navCountry') }, { label: countryName }]" />
+    <TitleBar :eyebrow="t('countryEyebrow')" :title="countryName">
+      <template v-if="file" #meta>
+        <span><strong>{{ file.publishers.length }}</strong> {{ t('countryMetaPublishers') }}</span>
+        <span v-for="name in ['iati', 'crs']" :key="name">
+          <strong>{{ sourceName(name) }}:</strong> {{ amount(average(name).total_usd) }}
+        </span>
       </template>
     </TitleBar>
 
     <main class="main">
-      <!-- Selectors -->
-      <div class="spread mb-sm" style="flex-wrap: wrap; gap: 14px">
-        <div class="flex-row">
-          <label style="font-weight: 700; font-size: .85rem; color: var(--grey-70)">{{ t('countrySelectLabel') }}</label>
-          <select
-            v-model="countryId"
-            style="padding: 8px 10px; font-family: 'Hanken Grotesk'; font-weight: 600; font-size: .9rem; background: #fff; box-shadow: inset 0 0 0 1px var(--grey-20); border: none"
-          >
-            <option v-for="c in countries" :key="c.id" :value="c.id">{{ countryName(c.id) }}</option>
-          </select>
+      <div class="country-controls">
+        <div v-if="countryOptions.length" class="country-controls__country">
+          <label for="country-select">{{ t('countrySelectLabel') }}</label>
+          <vSelect
+            :model-value="code" :options="countryOptions" label="name" :reduce="option => option.code"
+            :clearable="false" input-id="country-select" class="country-select"
+            @update:model-value="openCountry"
+          />
         </div>
-        <div class="flex-row">
-          <span style="font-weight: 700; font-size: .85rem; color: var(--grey-70)">{{ t('countryRankLabel') }}</span>
-          <div class="chips" style="margin-bottom: 0">
-            <button :class="['chip', { active: source === 'crs' }]" @click="source = 'crs'">{{ t('countryRankCRS') }}</button>
-            <button :class="['chip', { active: source === 'iati' }]" @click="source = 'iati'">{{ t('countryRankIATI') }}</button>
-          </div>
+        <div v-if="file" class="country-controls__source">
+          <span id="country-source-label">{{ t('countryWeightLabel') }}</span>
+          <BFormRadioGroup
+            v-model="source" :options="sourceOptions" buttons
+            class="about-detail-toggle" aria-labelledby="country-source-label"
+          />
         </div>
       </div>
 
-      <!-- Headline stats -->
-      <BRow cols="1" cols-md="3" cols-lg="5" gutter-x="3" gutter-y="3" class="mb-sm">
-        <BCol><Card>
-          <p class="iati-card__subtitle">{{ t('dimAvailability') }}</p>
-          <div :class="`bignum ${availabilityPct >= 60 ? 'good' : 'warn'}`">{{ availabilityPct }}<span style="font-size: 1.2rem">%</span>
-            <small>{{ t('countryAvailSmall') }}</small>
-          </div>
-        </Card></BCol>
-        <BCol><Card accent="blue">
-          <p class="iati-card__subtitle">{{ t('dimTimeliness') }}</p>
-          <div :class="`bignum ${timelinessPct >= 60 ? 'good' : 'warn'}`">{{ timelinessPct }}<span style="font-size: 1.2rem">%</span>
-            <small>{{ t('countryTimelinessSmall') }}</small>
-          </div>
-        </Card></BCol>
-        <BCol><Card>
-          <p class="iati-card__subtitle">{{ t('dimCoverage') }}</p>
-          <div :class="`bignum ${spendCoveredPct >= 60 ? 'good' : 'warn'}`">{{ spendCoveredPct }}<span style="font-size: 1.2rem">%</span>
-            <small>{{ t('countryCoverageSmall') }}</small>
-          </div>
-        </Card></BCol>
-        <BCol><Card>
-          <p class="iati-card__subtitle">{{ t('dimDisaggregation') }}</p>
-          <div :class="`bignum ${country.disagg >= 80 ? 'good' : country.disagg >= 60 ? 'ok' : 'warn'}`">{{ country.disagg }}<span style="font-size: 1.2rem">%</span>
-            <small>{{ t('countryDisaggSmall') }}</small>
-          </div>
-        </Card></BCol>
-        <BCol><Card>
-          <p class="iati-card__subtitle">{{ t('dimComprehensiveness') }}</p>
-          <div :class="`bignum ${compPct >= 80 ? 'good' : compPct >= 60 ? 'ok' : 'warn'}`">{{ compPct }}<span style="font-size: 1.2rem">%</span>
-            <small>{{ t('countryCompSmall') }}</small>
-          </div>
-        </Card></BCol>
-      </BRow>
+      <p v-if="status === 'pending'">{{ t('loading') }}</p>
+      <p v-else-if="!file">{{ t('countryNoData') }}</p>
 
-      <!-- Insight callouts -->
-      <BRow gutter-x="3" gutter-y="3" class="mb-sm">
-        <BCol cols="12" md="6"><div class="callout info">
-          <div class="ic">i</div>
-          <div>
-            <h4>{{ t('countryTargetTitle') }}</h4>
-            <p v-if="impactTarget">
-              <strong>{{ impactTarget.name }}</strong> ({{ Math.round((100 * impactTarget.ref24) / totalRefSpend) }}% {{ t('countryOfRefSpend') }}) {{ t('countryIs') }}
-              {{ !impactTarget.onIati ? t('countryNotYetPublishing') : impactTarget.score === null ? t('countryNoSectorData') : t('countryLowCoverage') }}.
-              {{ t('countryEngageImpact') }} {{ countryName(country.id) }}.
-            </p>
-          </div>
-        </div></BCol>
-        <BCol cols="12" md="6"><div class="callout">
-          <div class="ic">!</div>
-          <div>
-            <h4>{{ t('countryMissingTitle') }}</h4>
-            <p>
-              {{ t('countryMissingText1') }} {{ missing.length }} {{ t('countryMissingText2') }} <a href="#">{{ t('countryRequestData') }}</a>
-            </p>
-          </div>
-        </div></BCol>
-      </BRow>
+      <template v-else>
+        <h2 class="section-title">{{ t('countrySummaryTitle') }}</h2>
+        <BRow cols="1" cols-md="3" cols-lg="5" gutter-x="3" gutter-y="3" class="mb-sm">
+          <BCol v-for="name in ['overall', ...ASSESSED_DIMENSIONS]" :key="name">
+            <Card :accent="name === 'overall' ? 'blue' : null">
+              <p class="iati-card__subtitle">{{ name === 'overall' ? t('countryOverall') : t(labelKey('dim', name)) }}</p>
+              <div v-if="shares[name] !== null" class="bignum">
+                {{ percent(shares[name]) }}<span class="bignum__unit">%</span>
+              </div>
+              <div v-else class="bignum">&ndash;</div>
+            </Card>
+          </BCol>
+        </BRow>
+        <p class="country-note">{{ summaryNote }}</p>
 
-      <!-- Table -->
-      <h2 class="section-title mt">{{ t('countryTableH2') }} {{ countryName(country.id) }}</h2>
-      <Card flush>
-        <div class="iati-table">
-          <table>
-            <thead>
-              <tr>
-                <th>{{ t('countryColPartner') }}</th>
-                <th style="width: 110px">{{ t('countryColSpend') }} ({{ spendLabel }})</th>
-                <th style="width: 65px">{{ t('countryColShare') }}</th>
-                <th style="width: 110px">{{ t('countryColOnIATI') }}</th>
-                <th style="width: 110px">{{ t('countryColCoverage') }}</th>
-                <th style="width: 115px">{{ t('countryColTimeliness') }}</th>
-                <th style="width: 100px">{{ t('countryColDisagg') }}</th>
-                <th style="width: 110px">{{ t('countryColComp') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="p in ranked" :key="p.name">
-                <td class="org">{{ p.name }}<small>{{ p.type }}</small></td>
-                <td class="num">${{ p[spendKey].toFixed(1) }}m</td>
-                <td class="num">{{ pctOfTotal(p) }}%</td>
-                <td>
-                  <Score v-if="!p.onIati" level="bad">{{ t('scoreNotOnIATI') }}</Score>
-                  <Score v-else-if="p.score === null" level="warn">{{ t('scoreNoSectorData') }}</Score>
-                  <Score v-else :level="levelFor(p.score)">{{ t('scorePublishing') }}</Score>
-                </td>
-                <td>
-                  <Bar v-if="p.onIati && p.score !== null" :pct="p.score" :variant="barVariantFor(p.score)" :label="p.score + '%'" />
-                  <span v-else style="color: var(--grey-60); font-size: .82rem">&mdash;</span>
-                </td>
-                <td>
-                  <Score v-if="p.timeliness" :level="timelinessLevel(p.timeliness)">{{ tTimeliness(p.timeliness) }}</Score>
-                  <span v-else style="color: var(--grey-60); font-size: .82rem">&mdash;</span>
-                </td>
-                <td>
-                  <Score v-if="p.onIati && partnerDisagg[p.name] !== undefined" :level="metricLevel(partnerDisagg[p.name])">{{ partnerDisagg[p.name] }}%</Score>
-                  <span v-else style="color: var(--grey-60); font-size: .82rem">&mdash;</span>
-                </td>
-                <td>
-                  <Score v-if="p.onIati && partnerComp[p.name] !== undefined" :level="metricLevel(partnerComp[p.name])">{{ partnerComp[p.name] }}%</Score>
-                  <span v-else style="color: var(--grey-60); font-size: .82rem">&mdash;</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </Card>
+        <Card :kicker="t('orgSummaryTitle')">
+          <OrgFinancialChart :country-code="code" />
+        </Card>
 
-      <p style="font-size: .8rem; color: var(--grey-60); margin-top: 8px">
-        {{ t('countryNote', { n: country.partners.length }) }}
-      </p>
+        <h2 class="section-title country-section">{{ t('countryTableTitle', { country: countryName }) }}</h2>
+        <CountryPublisherTable
+          :key="source" :rows="rows"
+          :caption="t('countryTableTitle', { country: countryName })"
+          :spending-label="sourceName(source)"
+        />
+
+        <template v-if="source === 'crs'">
+          <template v-if="outsideCrs.length">
+            <h2 class="section-title country-section">{{ t('countryOutsideCrsTitle') }}</h2>
+            <p class="country-note">{{ t('countryOutsideCrsIntro', { country: countryName }) }}</p>
+            <CountryPublisherTable
+              :rows="outsideCrs" :caption="t('countryOutsideCrsTitle')" :spending-label="sourceName('iati')"
+            />
+          </template>
+
+          <template v-if="withoutPublisher.length">
+            <h2 class="section-title country-section">{{ t('countryNoPublisherTitle') }}</h2>
+            <p class="country-note">{{ t('countryNoPublisherIntro', { country: countryName }) }}</p>
+            <Card flush>
+              <div class="iati-table">
+                <table class="country-table">
+                  <caption class="visually-hidden">{{ t('countryNoPublisherTitle') }}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ t('countryColDonor') }}</th>
+                      <th scope="col" class="num">{{ sourceName('crs') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="entity in withoutPublisher" :key="entity.id">
+                      <td class="org">{{ entity.name }}</td>
+                      <td class="num">{{ amount(entity.spending) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </template>
+        </template>
+      </template>
     </main>
   </div>
 </template>

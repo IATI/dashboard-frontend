@@ -1,13 +1,17 @@
 <script setup>
+// Budgets and spending by year for one organisation (`orgId`) or for one
+// recipient country (`countryCode`); give one of the two.
 const props = defineProps({
-  orgId: { type: String, required: true },
+  orgId: { type: String, default: null },
+  countryCode: { type: String, default: null },
 })
 
 // Country Development Finance Data keys an organisation's page on the same
 // organisation identifier the spending query uses — 44000 for the World Bank,
-// XM-DAC-46002 for AfDB.
-const cdfdUrl = computed(() =>
-  `https://countrydata.iatistandard.org/data/reporting-organisation/${encodeURIComponent(props.orgId)}/`)
+// XM-DAC-46002 for AfDB — and a country's page on its two-letter code.
+const cdfdUrl = computed(() => (props.countryCode
+  ? `https://countrydata.iatistandard.org/data/recipient-country-or-region/${encodeURIComponent(props.countryCode)}/`
+  : `https://countrydata.iatistandard.org/data/reporting-organisation/${encodeURIComponent(props.orgId)}/`))
 
 const C = {
   budget:   '#155366',   // teal-90
@@ -34,12 +38,17 @@ const chartData = ref(null)
 // otherwise renders as a full set of axes with nothing on them.
 const hasData = ref(false)
 
+const noDataText = computed(() => t(props.countryCode ? 'countryChartNoData' : 'orgChartNoData'))
+
 async function load() {
   loading.value = true
   error.value = null
 
   const yearCut = years.map(y => `"${y}"`).join(';')
-  const cut = `reporting_organisation.code:"${props.orgId}"|year:${yearCut}`
+  const subject = props.countryCode
+    ? `recipient_country_or_region.code:"${props.countryCode}"`
+    : `reporting_organisation.code:"${props.orgId}"`
+  const cut = `${subject}|year:${yearCut}`
   const rollup = `transaction_type.code:[["budget"],["3","4"]]`
 
   const url = new URL(`${CDFD_BASE}/babbage/cubes/iatiline/aggregate/`)
@@ -191,7 +200,7 @@ const chartRows = computed(() => {
 
 const chartSummary = computed(() => {
   const rows = chartRows.value
-  if (!rows.length) return t('orgChartNoData')
+  if (!rows.length) return noDataText.value
   const sum = key => rows.reduce((total, r) => total + r[key], 0)
   return t('orgChartAlt', {
     from: rows[0].year,
@@ -202,7 +211,7 @@ const chartSummary = computed(() => {
 })
 
 onMounted(load)
-watch(() => props.orgId, load)
+watch(() => [props.orgId, props.countryCode], load)
 </script>
 
 <template>
@@ -211,7 +220,7 @@ watch(() => props.orgId, load)
     <p v-else-if="error" class="org-chart__state org-chart__state--error">
       {{ t('orgChartError', { error }) }}
     </p>
-    <p v-else-if="!hasData" class="org-chart__state">{{ t('orgChartNoData') }}</p>
+    <p v-else-if="!hasData" class="org-chart__state">{{ noDataText }}</p>
     <template v-else>
       <!-- The name goes on the canvas, not on this wrapper: the canvas is the
            graphic, and vue-chartjs already gives it role="img". Naming the
@@ -250,9 +259,9 @@ watch(() => props.orgId, load)
       <p class="org-chart__note">
         {{ t('orgChartNote') }}
         {{ t('orgChartSource') }}
-        <!-- Straight to this organisation's own page, keyed by the same
-             identifier the figures are queried with, rather than the site's
-             front door. -->
+        <!-- Straight to this organisation's or country's own page, keyed by
+             the same identifier the figures are queried with, rather than the
+             site's front door. -->
         <a :href="cdfdUrl" target="_blank" rel="noopener">countrydata.iatistandard.org</a>.
       </p>
     </template>
