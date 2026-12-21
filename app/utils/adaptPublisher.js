@@ -548,7 +548,8 @@ function adaptStats(stats) {
  * Its `download_errors_by_type` holds the download results those ratings were
  * based on, so the download failures shown match the Availability rating.
  * It may also hold `validation_summary_precalc`, with replacement counts of
- * files and of files with errors; and, for indicators whose checks are assessed
+ * files and of files with errors, and the number of files each Validator rule
+ * counts in; and, for indicators whose checks are assessed
  * at different hierarchy levels, their results in
  * `gherkin_tests_hierarchy_exclusions` and the levels each check is left out at
  * in `hierarchy_exclusions_by_test`.
@@ -658,6 +659,10 @@ function toIso(value) {
  * wrong: a publisher whose only file failed to download reports `{}`, not
  * zeros. That comes back null, so the page leaves the measures unstated instead
  * of showing a clean bill of health.
+ *
+ * `errorRules` lists the rules behind `documentsWithError` as
+ * [{ id, documents }], the rule with the most files first. It is empty where
+ * the figures do not say which rules they are.
  */
 function adaptValidationSummary(raw) {
   const documents = raw?.documents ?? null
@@ -667,6 +672,9 @@ function adaptValidationSummary(raw) {
     documents,
     documentsWithCritical: raw.documents_with_critical ?? 0,
     documentsWithError:    raw.documents_with_error ?? 0,
+    errorRules: Object.entries(raw.documents_with_error_by_rule ?? {})
+      .map(([id, files]) => ({ id, documents: files }))
+      .sort((a, b) => b.documents - a.documents || a.id.localeCompare(b.id, undefined, { numeric: true })),
     critical: raw.critical ?? 0,
     error:    raw.error ?? 0,
     warning:  raw.warning ?? 0,
