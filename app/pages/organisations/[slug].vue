@@ -961,6 +961,10 @@ const dimensions = computed(() =>
           </div>
         </div>
 
+        <ValidatorErrorRules
+          v-if="stats?.validationSummary?.errorRules.length"
+          :rules="stats.validationSummary.errorRules"
+        />
         <p v-if="stats?.adjustedFilesWithErrors" class="comp-source">{{ t('availAdjusted') }}</p>
         <p class="coverage-note mt-sm">
           <a :href="validatorUrl" target="_blank" rel="noopener">{{ t('availValidatorLink') }}</a>

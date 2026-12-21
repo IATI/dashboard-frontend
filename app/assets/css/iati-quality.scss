@@ -613,6 +613,24 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   .btn-check:checked + .btn { background: var(--teal-70); color: #fff }
   .btn-check:focus-visible + .btn { outline: 2px solid var(--teal-90); outline-offset: 2px }
 }
+// The Validator rules behind the count of files with other errors: a number,
+// its message and the number of files to a line.
+.error-rules {
+  width: 100%; border-collapse: collapse;
+
+  th, td { padding: 6px 12px 6px 0; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--grey-20) }
+  th {
+    font-size: .8rem; font-weight: 700; color: var(--grey-70);
+    text-transform: uppercase; letter-spacing: .4px;
+  }
+  &__id { width: 1%; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--grey-70) }
+  th.error-rules__files, td.error-rules__files {
+    width: 1%; padding-right: 0; text-align: right; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  td.error-rules__files { font-weight: 600 }
+}
+
 .iati-design-system--enabled .about-table tbody tr.about-table__detail td { background: #fff; border-top: none }
 
 .expander {
