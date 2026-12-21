@@ -633,6 +633,11 @@ body { margin: 0; background: var(--grey-10); color: var(--grey-90); font-family
   --vs-dropdown-option--active-color: #fff;
 }
 .country-note { font-size: .95rem; color: var(--grey-70); margin: 10px 0 }
+// The Validator rules behind the count of files with other errors.
+.error-rules {
+  caption { caption-side: top; text-align: left; font-weight: 700; color: var(--grey-70); padding: 0 0 6px }
+  td, th { font-size: .9rem }
+}
 // The countries listed on the countries page.
 .country-links {
   list-style: none; padding: 0; margin: 14px 0;
