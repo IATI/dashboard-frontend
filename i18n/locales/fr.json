@@ -433,7 +433,7 @@
   "navAccount": "Compte IATI",
   "pubScopedToYou": "Affichage de la {count} organisation que votre compte IATI peut administrer. | Affichage des {count} organisations que votre compte IATI peut administrer.",
   "pubScopeUnavailable": "Nous n'avons pas pu vérifier quelles organisations votre compte administre : rien n'est donc affiché. Veuillez réessayer ou écrire à {email}.",
-  "availRulesTitle": "Règles du validateur à l'origine des fichiers comportant d'autres erreurs",
+  "availRulesTitle": "Quelle règle du validateur est à l'origine des fichiers comportant d'autres erreurs (1 règle) | Quelles règles du validateur sont à l'origine des fichiers comportant d'autres erreurs ({n} règles)",
   "availRulesRule": "Règle",
   "availRulesFiles": "Fichiers",
   "availValidatorLink": "Voir ces problèmes dans le validateur IATI",

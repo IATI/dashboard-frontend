@@ -963,7 +963,7 @@ const dimensions = computed(() =>
 
         <ValidatorErrorRules
           v-if="stats?.validationSummary?.errorRules.length"
-          :rules="stats.validationSummary.errorRules" class="mt-sm"
+          :rules="stats.validationSummary.errorRules"
         />
         <p v-if="stats?.adjustedFilesWithErrors" class="comp-source">{{ t('availAdjusted') }}</p>
         <p class="coverage-note mt-sm">
